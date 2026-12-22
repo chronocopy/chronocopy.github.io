@@ -1,0 +1,10 @@
+---
+export interface Props {
+  data: Record<string, unknown>;
+}
+
+// Escape "<" so that a value can never close the script element
+const json = JSON.stringify({ '@context': 'https://schema.org', ...Astro.props.data }).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

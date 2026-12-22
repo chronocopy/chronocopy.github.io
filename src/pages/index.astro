@@ -1,0 +1,30 @@
+---
+import InstallCommand from '../components/InstallCommand.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import { SITE } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const app = {
+  '@type': 'SoftwareApplication',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'macOS 11 or newer',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  license: 'https://opensource.org/license/mit',
+  downloadUrl: `${SITE.repository}/releases`,
+  sameAs: SITE.repository
+};
+---
+
+<BaseLayout>
+  <JsonLd slot="head" data={{ '@type': 'WebSite', name: SITE.name, url: SITE.url }} />
+  <JsonLd slot="head" data={app} />
+  <h1>{SITE.name}</h1>
+  <p>{SITE.description}</p>
+  <InstallCommand />
+  <p>
+    <a href={SITE.repository}>Source code and documentation on GitHub</a>
+  </p>
+</BaseLayout>
