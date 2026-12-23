@@ -58,6 +58,8 @@ const app = {
   name: SITE.name,
   url: SITE.url,
   description: SITE.description,
+  keywords: SITE.keywords.join(', '),
+  image: `${SITE.url}og.png`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'macOS 11 or newer',
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },

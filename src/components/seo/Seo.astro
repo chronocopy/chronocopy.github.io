@@ -1,18 +1,29 @@
 ---
+import { NAV, to } from '../../config/links';
 import { SITE } from '../../config/site';
+import JsonLd from './JsonLd.astro';
 
 export interface Props {
   title?: string;
   description?: string;
-  image?: string;
   noindex?: boolean;
 }
 
-const { title, description = SITE.description, image = 'og.png', noindex = false } = Astro.props;
+const { title, description = SITE.description, noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = new URL(image, SITE.url);
+const imageUrl = new URL('og.png', SITE.url);
+
+// Lets a search result show "chronocopy > Install" in place of the bare address
+const page = NAV.find(({ path }) => to(path) === Astro.url.pathname);
+const breadcrumbs = page && {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE.name, item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: page.label, item: canonical.href }
+  ]
+};
 ---
 
 <title>{fullTitle}</title>
@@ -26,4 +37,8 @@ const imageUrl = new URL(image, SITE.url);
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`The ${SITE.name} logo`} />
 <meta name="twitter:card" content="summary_large_image" />
+{breadcrumbs && <JsonLd data={breadcrumbs} />}
