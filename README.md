@@ -5,14 +5,15 @@ a Rust command-line backup tool for macOS.
 
 ## Scripts
 
-| Command          | What it does                   |
-| ---------------- | ------------------------------ |
-| `npm run dev`    | Start the dev server           |
-| `npm run lint`   | ESLint and Prettier check      |
-| `npm run format` | Format all files with Prettier |
-| `npm run check`  | Type check with `astro check`  |
-| `npm run all`    | Format, lint, check and build  |
-| `npm run build`  | Build the site into `docs/`    |
+| Command             | What it does                        |
+| ------------------- | ----------------------------------- |
+| `npm run dev`       | Start the dev server                |
+| `npm run lint`      | ESLint and Prettier check           |
+| `npm run format`    | Format all files with Prettier      |
+| `npm run check`     | Type check with `astro check`       |
+| `npm run all`       | Format, lint, check and build       |
+| `npm run build`     | Build the site into `docs/`         |
+| `npm run sync:llms` | Copy the `llms` files from `../app` |
 
 ## Layout
 
@@ -23,7 +24,7 @@ a Rust command-line backup tool for macOS.
 - `src/layouts/`: page shells
 - `src/components/`: Astro components (`seo/` holds meta tags and JSON-LD)
 - `src/pages/`: routes, `robots.txt` and the 404 page
-- `public/`: files copied as they are (icons, `og.png`)
+- `public/`: files copied as they are (icons, `og.png`, and `llms*.txt` with `docs/*.md` from the app)
 
 ## Deploy
 

@@ -26,6 +26,8 @@ inferring it from the pages here.
 - `src/pages/config.astro` covers the same ground as the app's `docs/config.md`
 - `src/assets/brand/` and `src/assets/demos/` are copies from the app's `assets/`. The demo SVGs are generated there by
   `scripts/make-demos.mjs`, so change them in the app and copy them over
+- `public/llms.txt`, `public/llms-full.txt` and `public/docs/*.md` are copies of the files that the app generates from
+  its code, served so that an AI can read them from the site. Refresh them with `npm run sync:llms`, never by hand
 
 The anchors on the Docs page are the command `id`s in `commands.ts`, and other pages link to them with `doc('compress')`
 from `links.ts` or with `<CmdLink id="compress" />`, so that a renamed `id` fails the build. Links to section `id`s on

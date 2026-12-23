@@ -1,0 +1,3661 @@
+# chronocopy: full reference
+
+> chronocopy is a command-line tool for macOS that backs up chosen folders to a NAS share, copies only what changed, and restores any file, folder or whole backup as it was at a past date.
+
+## Safety rules
+
+- Only `cleanup`, `compress` and `purge` delete anything on the NAS. Run them with `--dry-run --json` first, show the
+  result to the person, and only then repeat with `--yes`.
+- `schedule install --maintain` makes the scheduled runs `compress` and `cleanup` without asking. Use it only if the
+  person asked for that.
+- `restore` writes only into its `--to` folder and never touches the originals, so it needs no confirmation.
+- Without a terminal chronocopy never prompts: it exits with code 4 and names the flag to add.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Error, nothing changed (bad usage, bad config, NAS unreachable, lock held) |
+| 2 | Finished with warnings (skipped files, missing source carried forward) |
+| 3 | `check` found missing or damaged data |
+| 4 | A confirmation was needed but not given |
+| 5 | `snapshots` or `status` was given `--max-age` and the newest snapshot is older than that, or there is none |
+
+# Commands
+
+This page lists every command that chronocopy offers, together with the same help text that you get in the terminal when you run `chronocopy help <command>`.
+
+## `chronocopy`
+
+```text
+Back up folders to a NAS share with dated snapshots, and restore any file as it was
+
+Usage: chronocopy [OPTIONS] <COMMAND>
+
+Commands:
+  backup       Copy new and changed files, and write a snapshot
+  diff         Show what the next backup would copy, without changing anything
+  status       Compare local sizes with what is on the NAS
+  check        Re-hash the stored files and report missing or damaged ones
+  cleanup      Delete history older than the retention period
+  compress     Keep only the last snapshot of each older day
+  purge        Remove matching files from every snapshot of this host
+  snapshots    List the snapshots of this host
+  ls           List files as they were at a date
+  versions     Show when matching files changed
+  restore      Copy files as they were into a folder; originals are never touched
+  ps           Show other chronocopy runs, on this Mac and on the NAS
+  ui           Browse, restore, back up and check in a full-screen window; needs a terminal
+  repo         Work with the repository
+  schedule     Run `backup` on a schedule with launchd
+  config       Work with the config file
+  completions  Print the script that makes Tab complete commands and flags in a shell
+  llm-guide    Print the whole reference, for AI agents
+  help         Print help for a command
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+
+  -v, --version
+          Print version
+```
+
+## `chronocopy backup`
+
+```text
+Copy new and changed files, and write a snapshot
+
+Usage: chronocopy backup [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --dry-run
+          Show what would happen and change nothing; same as `diff`
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --rehash
+          Hash every file instead of trusting size and modification time
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --strict
+          Fail if a source folder is missing or unreadable
+
+      --break-lock
+          Clear a lock left by a crashed run; look at `chronocopy ps` first
+
+      --no-progress
+          Do not show the percentage and each file on stderr while it runs
+
+      --timestamp
+          Print the start time on stderr first and show no progress, for log files
+
+      --maintain [<HOUR>]
+          Then run `compress` once a day and `cleanup` once a week, from this hour on (9 if none is given); both delete without asking
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy diff`
+
+```text
+Show what the next backup would copy, without changing anything
+
+Usage: chronocopy diff [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --rehash
+          Hash every file instead of trusting size and modification time
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --strict
+          Fail if a source folder is missing or unreadable
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy status`
+
+```text
+Compare local sizes with what is on the NAS
+
+Usage: chronocopy status [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --max-age <DURATION>
+          Exit with code 5 if the newest snapshot is older than this, such as 26h or 2d. A backup that finds nothing to change writes no snapshot, so use more than your longest stretch without changes
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy check`
+
+```text
+Re-hash the stored files and report missing or damaged ones
+
+Usage: chronocopy check [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --quick
+          Only check that each file exists with the right size
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --no-progress
+          Do not show the percentage and each file on stderr while it runs
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy cleanup`
+
+```text
+Delete history older than the retention period
+
+Usage: chronocopy cleanup [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --keep-days <N>
+          Days of history to keep [default: retention.keep_days]
+
+      --dry-run
+          Show what would happen and change nothing
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --yes
+          Needed when there is no terminal; with one, cleanup does not ask
+
+      --break-lock
+          Clear locks left by crashed runs; look at `chronocopy ps` first
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy compress`
+
+```text
+Keep only the last snapshot of each older day
+
+Usage: chronocopy compress [OPTIONS]
+
+Options:
+      --after-days <N>
+          Days before today that keep every snapshot [default: retention.compress_after_days]
+
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --dry-run
+          Show what would happen and change nothing
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --yes
+          Needed when there is no terminal; with one, compress does not ask
+
+      --break-lock
+          Clear locks left by crashed runs; look at `chronocopy ps` first
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy purge`
+
+```text
+Remove matching files from every snapshot of this host
+
+Usage: chronocopy purge [OPTIONS] <PATTERNS>...
+
+Arguments:
+  <PATTERNS>...
+          What to remove, as <source>/<glob>
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --exclude <PATTERN>
+          Keep these, as <source>/<glob>
+
+      --dry-run
+          Show what would happen and change nothing
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --yes
+          Do not ask for confirmation; needed when there is no terminal
+
+      --break-lock
+          Clear locks left by crashed runs; look at `chronocopy ps` first
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy snapshots`
+
+```text
+List the snapshots of this host
+
+Usage: chronocopy snapshots [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --max-age <DURATION>
+          Exit with code 5 if the newest snapshot is older than this, such as 26h or 2d. A backup that finds nothing to change writes no snapshot, so use more than your longest stretch without changes
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy ls`
+
+```text
+List files as they were at a date
+
+Usage: chronocopy ls [OPTIONS] [PATTERNS]...
+
+Arguments:
+  [PATTERNS]...
+          Files, as <source>/<glob>; a folder means everything below it
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --date <DATE>
+          Snapshot: 2026-12-20, 2026-12-20T15:05, a snapshot id, latest or ~N
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --version <~N>
+          Version of each file instead of a snapshot: ~0 is the newest
+
+      --deleted
+          The last version of kept deleted files instead
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --exclude <PATTERN>
+          Leave these out, as <source>/<glob>
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy versions`
+
+```text
+Show when matching files changed
+
+Usage: chronocopy versions [OPTIONS] <PATTERNS>...
+
+Arguments:
+  <PATTERNS>...
+          Files, as <source>/<glob>
+
+Options:
+      --all
+          Also show snapshots where nothing changed
+
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --since <DATE>
+          Only from this date on
+
+      --exclude <PATTERN>
+          Leave these out, as <source>/<glob>
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy restore`
+
+```text
+Copy files as they were into a folder; originals are never touched
+
+Usage: chronocopy restore [OPTIONS] --to <DIR> [PATTERNS]...
+
+Arguments:
+  [PATTERNS]...
+          Files, as <source>/<glob>; a folder means everything below it
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --date <DATE>
+          Snapshot: 2026-12-20, 2026-12-20T15:05, a snapshot id, latest or ~N
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --version <~N>
+          Version of each file instead of a snapshot: ~0 is the newest
+
+      --deleted
+          The last version of kept deleted files instead
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --to <DIR>
+          Target folder
+
+      --overwrite
+          Replace files that already exist in the target folder
+
+      --dry-run
+          Show what would happen and change nothing
+
+      --no-progress
+          Do not show the percentage and each file on stderr while it runs
+
+      --exclude <PATTERN>
+          Leave these out, as <source>/<glob>
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy ps`
+
+```text
+Show other chronocopy runs, on this Mac and on the NAS
+
+Usage: chronocopy ps [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy ui`
+
+```text
+Browse, restore, back up and check in a full-screen window; needs a terminal
+
+Usage: chronocopy ui [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy repo`
+
+```text
+Work with the repository
+
+Usage: chronocopy repo [OPTIONS] <COMMAND>
+
+Commands:
+  init  Create the repository on the NAS
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy repo init`
+
+```text
+Create the repository on the NAS
+
+Usage: chronocopy repo init [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy schedule`
+
+```text
+Run `backup` on a schedule with launchd
+
+Usage: chronocopy schedule [OPTIONS] <COMMAND>
+
+Commands:
+  install    Write and load the launchd agent; installing again replaces it
+  uninstall  Unload and remove the launchd agent
+  status     Show whether the launchd agent is installed and loaded
+  log        Show the output of the scheduled runs, the newest 5 by default
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy schedule install`
+
+```text
+Write and load the launchd agent; installing again replaces it
+
+Usage: chronocopy schedule install [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --every <N>
+          Hours between runs: 1, 2, 3, 4, 6, 8, 12 or 24
+
+          [default: 1]
+
+      --maintain [<HOUR>]
+          Also run `compress` once a day and `cleanup` once a week, from this hour on (9 if none is given); both delete without asking
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --dry-run
+          Show what would happen and change nothing
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy schedule uninstall`
+
+```text
+Unload and remove the launchd agent
+
+Usage: chronocopy schedule uninstall [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy schedule status`
+
+```text
+Show whether the launchd agent is installed and loaded
+
+Usage: chronocopy schedule status [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy schedule log`
+
+```text
+Show the output of the scheduled runs, the newest 5 by default
+
+Usage: chronocopy schedule log [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+  -n, --runs <N>
+          Show the newest N runs
+
+      --all
+          Show every run
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --failed
+          Only runs that ended in an error
+
+      --json
+          Print the result as one JSON document on stdout
+
+      --follow
+          Keep printing new output until interrupted
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config`
+
+```text
+Work with the config file
+
+Usage: chronocopy config [OPTIONS] <COMMAND>
+
+Commands:
+  init      Write a starter config file to edit; never overwrites one
+  path      Print where the config file is
+  edit      Open the config file in an editor, then check it
+  reveal    Show the config file in Finder
+  check     Validate the config and print what it resolves to
+  evaluate  List the files the config selects, with their sizes, as the next backup would see them
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config init`
+
+```text
+Write a starter config file to edit; never overwrites one
+
+Usage: chronocopy config init [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config path`
+
+```text
+Print where the config file is
+
+Usage: chronocopy config path [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config edit`
+
+```text
+Open the config file in an editor, then check it
+
+Usage: chronocopy config edit [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --editor <CMD>
+          Editor command [default: $VISUAL, $EDITOR, then nano, mcedit or vi]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config reveal`
+
+```text
+Show the config file in Finder
+
+Usage: chronocopy config reveal [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config check`
+
+```text
+Validate the config and print what it resolves to
+
+Usage: chronocopy config check [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --connect
+          Also connect to the NAS and check that the repository is writable
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy config evaluate`
+
+```text
+List the files the config selects, with their sizes, as the next backup would see them
+
+Usage: chronocopy config evaluate [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --level <N>
+          Add up the files by folder, N deep, instead of listing them; 0 shows only totals
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy completions`
+
+```text
+Print the script that makes Tab complete commands and flags in a shell
+
+Usage: chronocopy completions [OPTIONS] <SHELL>
+
+Arguments:
+  <SHELL>
+          Shell to write the script for
+
+          [possible values: bash, elvish, fish, powershell, zsh]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy llm-guide`
+
+```text
+Print the whole reference, for AI agents
+
+Usage: chronocopy llm-guide [OPTIONS]
+
+Options:
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+## `chronocopy help`
+
+```text
+Print help for a command
+
+Usage: chronocopy help [OPTIONS] [COMMAND]...
+
+Arguments:
+  [COMMAND]...
+
+
+Options:
+      --all
+          Print the help of every command
+
+      --config <FILE>
+          Config file [default: ~/.config/chronocopy/config.toml]
+
+      --no-mount
+          Use an existing mount of the SMB share instead of connecting
+
+      --json
+          Print the result as one JSON document on stdout
+
+  -h, --help
+          Print help
+```
+
+
+# Config file
+
+chronocopy looks for its config file at `~/.config/chronocopy/config.toml` unless you point it somewhere else. In that file you should set either `repo` or an `[smb]` section, but never both of them. The patterns follow the style of `.gitignore`, so a pattern without a `/` matches at any depth, a leading `/` anchors it to the top of the source folder, a `*` never crosses a `/`, and whenever an include and an exclude both match, the exclude wins. A source with `gitignore = true` also skips what the `.gitignore` files inside it ignore, except for what its `gitignore_keep` patterns name.
+
+## Example
+
+```toml
+# A folder that is already mounted. To let chronocopy mount the share, remove this line
+# and use the [smb] section below instead.
+repo = "/Volumes/backup/chronocopy"
+# host = "my-mac"   # set this: the machine's own host name can change with the network
+# jobs = 4        # files `backup` copies at once, 1 to 16
+
+exclude = ["**/.DS_Store", "**/.Trash/**"]   # applies to every source
+
+# Plain folders, no [[source]] section needed: named after the last folder name, in lower case.
+# folders = ["~/Pictures", "~/Music"]        # sources `pictures` and `music`
+
+[[source]]
+name = "dev"
+path = "~/Development"
+exclude = ["**/node_modules/**", "**/target/**", "**/.venv/**"]
+# gitignore = true              # also skip what the .gitignore files inside ignore
+# gitignore_keep = [".env*"]    # but back these up even so
+
+[[source]]
+name = "docs"
+path = "~/Documents"
+include = ["**"]   # optional; default is everything
+
+[large_files]
+default_limit = "100MB"   # larger files keep one current copy, without history
+[large_files.by_extension]
+mov = "50MB"
+dmg = "0"                 # never keep history
+iso = "0"
+
+[retention]
+keep_days = 90            # default for `cleanup`
+compress_after_days = 7   # default for `compress`
+
+# [smb]
+# host = "nas.local"
+# share = "backup"
+# user = "me"
+# password = "plain-text-password"   # the file must then be chmod 600
+# path = "chronocopy"                # folder inside the share
+# connect_timeout = "30s"
+# retries = 3
+# verbose = false                    # true: print connect and disconnect lines on stderr
+```
+
+## Schema
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigFile",
+  "description": "The configuration file as written.",
+  "type": "object",
+  "properties": {
+    "exclude": {
+      "description": "Patterns excluded from every source.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "folders": {
+      "description": "Folders to back up without rules of their own; each is named after its last folder name, in lower case.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "host": {
+      "description": "Name of this Mac in the repository. Defaults to the machine's host name.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "jobs": {
+      "description": "How many files `backup` copies at the same time, from 1 to 16 (default: 4).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "large_files": {
+      "$ref": "#/$defs/LargeFilesFile"
+    },
+    "repo": {
+      "description": "Folder of the repository on an already mounted share. Set this or `[smb]`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retention": {
+      "$ref": "#/$defs/RetentionFile"
+    },
+    "smb": {
+      "description": "Let chronocopy mount the share itself. Set this or `repo`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SmbFile"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "description": "Folders to back up with their own name and rules.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceFile"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "LargeFilesFile": {
+      "type": "object",
+      "properties": {
+        "by_extension": {
+          "description": "Limits per extension; `0` means never keep history.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "default_limit": {
+          "description": "Files over this keep only one current copy (default: `100MB`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "RetentionFile": {
+      "type": "object",
+      "properties": {
+        "compress_after_days": {
+          "description": "Default for `compress --after-days`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keep_days": {
+          "description": "Default for `cleanup --keep-days`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "SmbFile": {
+      "type": "object",
+      "properties": {
+        "connect_timeout": {
+          "description": "Default: `30s`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host": {
+          "description": "Server name or address, optionally `host:port`.",
+          "type": "string"
+        },
+        "mount_point": {
+          "description": "Default: `~/.chronocopy/mnt/<share>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "password": {
+          "description": "Plain text; keep the file at mode 600.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Folder inside the share that holds the repository (default: the share itself).",
+          "type": "string",
+          "default": ""
+        },
+        "retries": {
+          "description": "Default: 3.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "share": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        },
+        "verbose": {
+          "description": "Print connect and disconnect lines on stderr (default: false).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "share",
+        "user",
+        "password"
+      ]
+    },
+    "SourceFile": {
+      "type": "object",
+      "properties": {
+        "exclude": {
+          "description": "Never backed up; wins over `include`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "gitignore": {
+          "description": "Also skip what the `.gitignore` files inside the folder ignore (default: false).",
+          "type": "boolean",
+          "default": false
+        },
+        "gitignore_keep": {
+          "description": "Backed up even when a `.gitignore` ignores it; `exclude` still wins. Needs `gitignore = true`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "description": "Only these are backed up (default: everything).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "description": "Unique name; used in restore patterns and as a folder name.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Folder to back up; `~` is your home folder.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path"
+      ]
+    }
+  }
+}
+```
+
+# JSON output
+
+When you add `--json` to a command, it prints a single document on stdout, while warnings and progress information go to stderr. Every document carries a `schema` field that tells you what kind of document it is, and within one schema version fields are only ever added. Sizes are given in bytes, and times are written in ISO 8601 format including the offset.
+
+The `diff` command prints the same document as `backup` does, but with the schema `chronocopy.diff/1`. When something goes wrong, you receive an error document of the form `{"schema": "chronocopy.error/1", "code", "message", "hint"}`.
+
+## `chronocopy.backup/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BackupReport",
+  "type": "object",
+  "properties": {
+    "dry_run": {
+      "type": "boolean"
+    },
+    "snapshot": {
+      "description": "The snapshot written; absent for a dry run or when nothing changed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SnapshotId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceChanges"
+      }
+    },
+    "transfer": {
+      "description": "Bytes to copy for a dry run, bytes copied otherwise.",
+      "$ref": "#/$defs/Transferred"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "sources",
+    "transfer",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "FileChange": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "store"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceChanges": {
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "deleted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "modified": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "name": {
+          "$ref": "#/$defs/SourceName"
+        },
+        "no_longer_backed_up": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "permissions_changed": {
+          "description": "Same content, other permissions; nothing is copied.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "added",
+        "modified",
+        "deleted",
+        "permissions_changed",
+        "no_longer_backed_up"
+      ]
+    },
+    "SourceName": {
+      "type": "string"
+    },
+    "Store": {
+      "description": "Where a file's content lives in the repository.",
+      "oneOf": [
+        {
+          "description": "Content-addressed, keeps history.",
+          "type": "string",
+          "const": "object"
+        },
+        {
+          "description": "Large file: one current copy, no history.",
+          "type": "string",
+          "const": "current"
+        }
+      ]
+    },
+    "Transferred": {
+      "type": "object",
+      "properties": {
+        "current_only": {
+          "description": "Large files with one current copy.",
+          "$ref": "#/$defs/Count"
+        },
+        "history": {
+          "description": "Files that keep history.",
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "history",
+        "current_only"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.status/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StatusReport",
+  "type": "object",
+  "properties": {
+    "freshness": {
+      "$ref": "#/$defs/Freshness"
+    },
+    "local_total": {
+      "$ref": "#/$defs/Count"
+    },
+    "nas": {
+      "$ref": "#/$defs/NasStatus"
+    },
+    "scheduler": {
+      "$ref": "#/$defs/Scheduler"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceStatus"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "sources",
+    "local_total",
+    "nas",
+    "scheduler",
+    "freshness",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "Dedup": {
+      "description": "How much history files share content, over one host's snapshots. Only files that keep history count:\nlarge current-only files have none to share.\n\n`logical_bytes` is what the snapshots add up to if each were a full copy, `unique_bytes` what is stored.",
+      "type": "object",
+      "properties": {
+        "logical_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ratio": {
+          "description": "`logical_bytes / unique_bytes`; absent when nothing is stored.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unique_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "logical_bytes",
+        "unique_bytes"
+      ]
+    },
+    "Freshness": {
+      "description": "How old the newest snapshot is. A backup that finds nothing to change writes no snapshot, so this is the\nlast time something was written, which can be later than the last successful run.",
+      "type": "object",
+      "properties": {
+        "age_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "max_age_seconds": {
+          "description": "The `--max-age` that was asked for.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "stale": {
+          "description": "`--max-age` was given and the newest snapshot is older, or there is none.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stale"
+      ]
+    },
+    "Hour": {
+      "description": "A full hour of the day in local time, before which there is no [`Upkeep`].",
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    },
+    "NasStatus": {
+      "type": "object",
+      "properties": {
+        "dedup": {
+          "$ref": "#/$defs/Dedup"
+        },
+        "deleted_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "free_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "history_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "host": {
+          "type": "string"
+        },
+        "latest_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "latest_snapshot": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "oldest_snapshot": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "oldest_snapshot_age_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "other_hosts_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "repository": {
+          "type": "string"
+        },
+        "total_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "repository",
+        "host",
+        "latest_bytes",
+        "history_bytes",
+        "deleted_bytes",
+        "other_hosts_bytes",
+        "total_bytes",
+        "free_bytes",
+        "dedup"
+      ]
+    },
+    "Scheduler": {
+      "description": "What launchd and the disk say about the agent.",
+      "type": "object",
+      "properties": {
+        "installed": {
+          "description": "The agent file exists.",
+          "type": "boolean"
+        },
+        "loaded": {
+          "description": "launchd has the agent loaded, so it will run.",
+          "type": "boolean"
+        },
+        "maintain_hour": {
+          "description": "The local hour from which the runs also `compress` and `cleanup`; `null` if they never do.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hour"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plist": {
+          "description": "The agent file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plist",
+        "installed",
+        "loaded"
+      ]
+    },
+    "SourceStatus": {
+      "type": "object",
+      "properties": {
+        "local": {
+          "$ref": "#/$defs/Count"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "pending": {
+          "description": "New and changed files the next backup would look at.",
+          "$ref": "#/$defs/Count"
+        },
+        "skipped": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "local",
+        "pending",
+        "skipped"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.check/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckReport",
+  "type": "object",
+  "properties": {
+    "checked": {
+      "$ref": "#/$defs/Count"
+    },
+    "damaged": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Problem"
+      }
+    },
+    "manifests": {
+      "description": "Snapshot manifests and inventories that were read and verified.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Problem"
+      }
+    },
+    "quick": {
+      "description": "Only existence and size were checked.",
+      "type": "boolean"
+    },
+    "unreadable": {
+      "description": "Manifests that cannot be read.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "quick",
+    "checked",
+    "manifests",
+    "missing",
+    "damaged",
+    "unreadable",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "Problem": {
+      "type": "object",
+      "properties": {
+        "stored": {
+          "description": "Path inside the repository.",
+          "type": "string"
+        },
+        "used_by": {
+          "description": "The backed-up files that need it, as `host: source/path`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "stored",
+        "used_by"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.cleanup/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CleanupReport",
+  "type": "object",
+  "properties": {
+    "deleted_files_expired": {
+      "description": "Deleted files whose kept version expires.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileKey"
+      }
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "freed": {
+      "description": "Stored files removed, and the space that frees.",
+      "$ref": "#/$defs/Count"
+    },
+    "keep_days": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "snapshots_removed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SnapshotId"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "keep_days",
+    "snapshots_removed",
+    "deleted_files_expired",
+    "freed",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "FileKey": {
+      "description": "Identity of a backed-up file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    }
+  }
+}
+```
+
+
+## `chronocopy.compress/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CompressReport",
+  "type": "object",
+  "properties": {
+    "after_days": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "files": {
+      "description": "The files that lose such a version.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileKey"
+      }
+    },
+    "freed": {
+      "description": "Stored files removed, and the space that frees.",
+      "$ref": "#/$defs/Count"
+    },
+    "snapshots_removed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SnapshotId"
+      }
+    },
+    "versions_removed": {
+      "description": "File versions that no remaining snapshot holds, so they cannot be restored any more.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "after_days",
+    "snapshots_removed",
+    "versions_removed",
+    "files",
+    "freed",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "FileKey": {
+      "description": "Identity of a backed-up file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    }
+  }
+}
+```
+
+
+## `chronocopy.purge/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PurgeReport",
+  "type": "object",
+  "properties": {
+    "dry_run": {
+      "type": "boolean"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileKey"
+      }
+    },
+    "freed": {
+      "$ref": "#/$defs/Count"
+    },
+    "snapshots_touched": {
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "files",
+    "snapshots_touched",
+    "freed",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "FileKey": {
+      "description": "Identity of a backed-up file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    }
+  }
+}
+```
+
+
+## `chronocopy.list/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ListReport",
+  "type": "object",
+  "properties": {
+    "dedup": {
+      "$ref": "#/$defs/Dedup"
+    },
+    "freshness": {
+      "$ref": "#/$defs/Freshness"
+    },
+    "host": {
+      "type": "string"
+    },
+    "snapshots": {
+      "description": "Oldest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SnapshotInfo"
+      }
+    },
+    "stored_bytes": {
+      "description": "Every stored byte that this host's snapshots refer to, each counted once.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "host",
+    "snapshots",
+    "stored_bytes",
+    "dedup",
+    "freshness",
+    "warnings"
+  ],
+  "$defs": {
+    "Dedup": {
+      "description": "How much history files share content, over one host's snapshots. Only files that keep history count:\nlarge current-only files have none to share.\n\n`logical_bytes` is what the snapshots add up to if each were a full copy, `unique_bytes` what is stored.",
+      "type": "object",
+      "properties": {
+        "logical_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ratio": {
+          "description": "`logical_bytes / unique_bytes`; absent when nothing is stored.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unique_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "logical_bytes",
+        "unique_bytes"
+      ]
+    },
+    "Freshness": {
+      "description": "How old the newest snapshot is. A backup that finds nothing to change writes no snapshot, so this is the\nlast time something was written, which can be later than the last successful run.",
+      "type": "object",
+      "properties": {
+        "age_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "max_age_seconds": {
+          "description": "The `--max-age` that was asked for.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "stale": {
+          "description": "`--max-age` was given and the newest snapshot is older, or there is none.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stale"
+      ]
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SnapshotInfo": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "id": {
+          "$ref": "#/$defs/SnapshotId"
+        },
+        "index": {
+          "description": "`~0` is the newest.",
+          "type": "string"
+        },
+        "new_bytes": {
+          "description": "Content that the snapshot before did not have.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "time",
+        "index",
+        "files",
+        "bytes",
+        "new_bytes"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.ls/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LsReport",
+  "type": "object",
+  "properties": {
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LsFile"
+      }
+    },
+    "snapshot": {
+      "description": "Absent with `--version`, where each file has its own.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SnapshotId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "files",
+    "warnings"
+  ],
+  "$defs": {
+    "LsFile": {
+      "description": "A backed-up file as reports show it.",
+      "type": "object",
+      "properties": {
+        "deleted_at": {
+          "description": "Only with `--deleted`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "permissions": {
+          "description": "Octal, such as `755`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        }
+      },
+      "required": [
+        "source",
+        "path",
+        "size",
+        "modified",
+        "hash",
+        "store"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    },
+    "Store": {
+      "description": "Where a file's content lives in the repository.",
+      "oneOf": [
+        {
+          "description": "Content-addressed, keeps history.",
+          "type": "string",
+          "const": "object"
+        },
+        {
+          "description": "Large file: one current copy, no history.",
+          "type": "string",
+          "const": "current"
+        }
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.versions/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VersionsReport",
+  "type": "object",
+  "properties": {
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileVersions"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "files",
+    "warnings"
+  ],
+  "$defs": {
+    "Event": {
+      "type": "string",
+      "enum": [
+        "added",
+        "modified",
+        "unchanged",
+        "deleted",
+        "no_longer_backed_up"
+      ]
+    },
+    "FileInfo": {
+      "description": "A backed-up file as reports show it.",
+      "type": "object",
+      "properties": {
+        "hash": {
+          "type": "string"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "permissions": {
+          "description": "Octal, such as `755`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        }
+      },
+      "required": [
+        "source",
+        "path",
+        "size",
+        "modified",
+        "hash",
+        "store"
+      ]
+    },
+    "FileVersions": {
+      "description": "Identity of a backed-up file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "rows": {
+          "description": "Oldest first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRow"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        }
+      },
+      "required": [
+        "source",
+        "path",
+        "rows"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    },
+    "Store": {
+      "description": "Where a file's content lives in the repository.",
+      "oneOf": [
+        {
+          "description": "Content-addressed, keeps history.",
+          "type": "string",
+          "const": "object"
+        },
+        {
+          "description": "Large file: one current copy, no history.",
+          "type": "string",
+          "const": "current"
+        }
+      ]
+    },
+    "VersionRow": {
+      "type": "object",
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/Event"
+        },
+        "file": {
+          "description": "Absent once the file is gone.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FileInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restorable": {
+          "description": "False for an overwritten version of a large file.",
+          "type": "boolean"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/SnapshotId"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ver": {
+          "description": "The `~N` that `restore --version` takes; absent once the file is gone.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "snapshot",
+        "time",
+        "change",
+        "restorable"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.restore/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RestoreReport",
+  "type": "object",
+  "properties": {
+    "bytes": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "files": {
+      "description": "Restored, or for a dry run what would be.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileInfo"
+      }
+    },
+    "latest_copy_only": {
+      "description": "Large files, of which only the latest copy exists, whatever date was asked for.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileKey"
+      }
+    },
+    "snapshot": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SnapshotId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "to": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "to",
+    "files",
+    "bytes",
+    "latest_copy_only",
+    "warnings"
+  ],
+  "$defs": {
+    "FileInfo": {
+      "description": "A backed-up file as reports show it.",
+      "type": "object",
+      "properties": {
+        "hash": {
+          "type": "string"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "permissions": {
+          "description": "Octal, such as `755`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        }
+      },
+      "required": [
+        "source",
+        "path",
+        "size",
+        "modified",
+        "hash",
+        "store"
+      ]
+    },
+    "FileKey": {
+      "description": "Identity of a backed-up file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceName"
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SnapshotId": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    },
+    "Store": {
+      "description": "Where a file's content lives in the repository.",
+      "oneOf": [
+        {
+          "description": "Content-addressed, keeps history.",
+          "type": "string",
+          "const": "object"
+        },
+        {
+          "description": "Large file: one current copy, no history.",
+          "type": "string",
+          "const": "current"
+        }
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.ps/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PsReport",
+  "type": "object",
+  "properties": {
+    "local": {
+      "description": "The other chronocopy processes of this machine.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LocalRun"
+      }
+    },
+    "repository": {
+      "description": "`null` if the repository could not be looked at.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/RepositoryLock"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "local",
+    "warnings"
+  ],
+  "$defs": {
+    "LocalRun": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "The program and its arguments.",
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pid",
+        "started_at",
+        "command"
+      ]
+    },
+    "Operation": {
+      "description": "What a lock is held for.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "backup"
+          ]
+        },
+        {
+          "description": "`cleanup`, `compress` or `purge`.",
+          "type": "string",
+          "const": "maintenance"
+        }
+      ]
+    },
+    "RepositoryLock": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "stale": {
+          "description": "A lock of this host whose process is gone.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "operation",
+        "stale"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.init/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InitReport",
+  "type": "object",
+  "properties": {
+    "repository": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "repository",
+    "warnings"
+  ]
+}
+```
+
+
+## `chronocopy.config-check/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigReport",
+  "type": "object",
+  "properties": {
+    "compress_after_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "connected": {
+      "description": "Whether `--connect` mounted the share and found a writable repository.",
+      "type": "boolean"
+    },
+    "default_limit": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "host": {
+      "type": "string"
+    },
+    "jobs": {
+      "description": "How many files `backup` copies at the same time.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "keep_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "limits_by_extension": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "repository": {
+      "description": "A path, or the SMB address without the password.",
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceSummary"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "repository",
+    "host",
+    "jobs",
+    "sources",
+    "default_limit",
+    "limits_by_extension",
+    "connected",
+    "warnings"
+  ],
+  "$defs": {
+    "SourceSummary": {
+      "type": "object",
+      "properties": {
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gitignore": {
+          "description": "Whether `.gitignore` files inside the folder are obeyed.",
+          "type": "boolean"
+        },
+        "gitignore_keep": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "include",
+        "exclude",
+        "gitignore",
+        "gitignore_keep"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.config-init/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigInitReport",
+  "type": "object",
+  "properties": {
+    "path": {
+      "description": "The file that was written.",
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "path",
+    "warnings"
+  ]
+}
+```
+
+
+## `chronocopy.config-path/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigPathReport",
+  "description": "Where the config file is, for `config path` and `config reveal`.",
+  "type": "object",
+  "properties": {
+    "exists": {
+      "description": "Whether the file is there.",
+      "type": "boolean"
+    },
+    "path": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "path",
+    "exists",
+    "warnings"
+  ]
+}
+```
+
+
+## `chronocopy.config-edit/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigEditReport",
+  "type": "object",
+  "properties": {
+    "editor": {
+      "description": "The editor command that was run.",
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "warnings": {
+      "description": "Problems the config has after the edit.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "path",
+    "editor",
+    "warnings"
+  ]
+}
+```
+
+
+## `chronocopy.config-evaluate/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvaluateReport",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EvaluatedSource"
+      }
+    },
+    "total": {
+      "$ref": "#/$defs/Count"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "sources",
+    "total",
+    "warnings"
+  ],
+  "$defs": {
+    "Count": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "files",
+        "bytes"
+      ]
+    },
+    "EvaluatedFolder": {
+      "description": "A folder and the files counted in it, in place of those files.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "direct_only": {
+          "description": "Only the files directly in the folder are counted: it is above the level, so its subfolders have\nentries of their own.",
+          "type": "boolean"
+        },
+        "files": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Below the source; `null` is the source itself.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RelPath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "direct_only",
+        "files",
+        "bytes"
+      ]
+    },
+    "EvaluatedSource": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "In path order. Empty when the source was skipped, or with `--level`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "folders": {
+          "description": "Only with `--level`: in path order, the source itself last. Empty at level 0.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/EvaluatedFolder"
+          }
+        },
+        "name": {
+          "$ref": "#/$defs/SourceName"
+        },
+        "path": {
+          "type": "string"
+        },
+        "skipped": {
+          "description": "Why the source could not be scanned.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "files",
+        "total"
+      ]
+    },
+    "FileChange": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/RelPath"
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "store"
+      ]
+    },
+    "RelPath": {
+      "type": "string"
+    },
+    "SourceName": {
+      "type": "string"
+    },
+    "Store": {
+      "description": "Where a file's content lives in the repository.",
+      "oneOf": [
+        {
+          "description": "Content-addressed, keeps history.",
+          "type": "string",
+          "const": "object"
+        },
+        {
+          "description": "Large file: one current copy, no history.",
+          "type": "string",
+          "const": "current"
+        }
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.schedule-install/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScheduleInstallReport",
+  "type": "object",
+  "properties": {
+    "agent": {
+      "description": "The content of the agent file.",
+      "type": "string"
+    },
+    "command": {
+      "description": "What the agent runs, the program first.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "every_hours": {
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    },
+    "log": {
+      "description": "Where the output of the runs goes.",
+      "type": "string"
+    },
+    "maintain": {
+      "description": "What the runs do after the backup, deleting from the NAS without asking; empty without `--maintain`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Upkeep"
+      }
+    },
+    "maintain_hour": {
+      "description": "The local hour before which they do not; `null` without `--maintain`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hour"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plist": {
+      "description": "The agent file.",
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dry_run",
+    "plist",
+    "command",
+    "log",
+    "every_hours",
+    "maintain",
+    "agent",
+    "warnings"
+  ],
+  "$defs": {
+    "Hour": {
+      "description": "A full hour of the day in local time, before which there is no [`Upkeep`].",
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    },
+    "Upkeep": {
+      "description": "What `backup --maintain` does after the backup, to keep the history in bounds.",
+      "type": "string",
+      "enum": [
+        "compress",
+        "cleanup"
+      ]
+    }
+  }
+}
+```
+
+
+## `chronocopy.schedule-uninstall/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScheduleUninstallReport",
+  "type": "object",
+  "properties": {
+    "plist": {
+      "description": "The agent file.",
+      "type": "string"
+    },
+    "removed": {
+      "description": "`false` if nothing was scheduled.",
+      "type": "boolean"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "plist",
+    "removed",
+    "warnings"
+  ]
+}
+```
+
+
+## `chronocopy.schedule-status/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScheduleStatusReport",
+  "description": "What launchd and the disk say about the agent.",
+  "type": "object",
+  "properties": {
+    "installed": {
+      "description": "The agent file exists.",
+      "type": "boolean"
+    },
+    "loaded": {
+      "description": "launchd has the agent loaded, so it will run.",
+      "type": "boolean"
+    },
+    "maintain_hour": {
+      "description": "The local hour from which the runs also `compress` and `cleanup`; `null` if they never do.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hour"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plist": {
+      "description": "The agent file.",
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "plist",
+    "installed",
+    "loaded",
+    "warnings"
+  ],
+  "$defs": {
+    "Hour": {
+      "description": "A full hour of the day in local time, before which there is no [`Upkeep`].",
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    }
+  }
+}
+```
+
+
+## `chronocopy.schedule-log/1`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScheduleLogReport",
+  "type": "object",
+  "properties": {
+    "exists": {
+      "description": "The file exists; if not, no scheduled run has written anything yet.",
+      "type": "boolean"
+    },
+    "log": {
+      "description": "The file that was read.",
+      "type": "string"
+    },
+    "runs": {
+      "description": "The runs shown, oldest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LogRun"
+      }
+    },
+    "total_runs": {
+      "description": "All runs in the file, before `--failed` and `-n`.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "log",
+    "exists",
+    "total_runs",
+    "runs",
+    "warnings"
+  ],
+  "$defs": {
+    "LogRun": {
+      "description": "One scheduled run, as the log has it.",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/RunOutcome"
+        },
+        "output": {
+          "description": "Everything the run wrote, without the start line.",
+          "type": "string"
+        },
+        "started": {
+          "description": "When the run started, in local time; `null` for output that has no start line.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "outcome",
+        "output"
+      ]
+    },
+    "RunOutcome": {
+      "description": "How a scheduled run ended, by what it wrote.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ok"
+          ]
+        },
+        {
+          "description": "A line starts with `warning:`.",
+          "type": "string",
+          "const": "warnings"
+        },
+        {
+          "description": "A line starts with `error:`.",
+          "type": "string",
+          "const": "failed"
+        }
+      ]
+    }
+  }
+}
+```
+
+# Recipes
+
+This page collects the tasks that people most often want to carry out with chronocopy. Files are
+selected with a `<source>/<glob>` pattern, and you should always put these patterns in quotes so that
+your shell does not expand them before chronocopy gets to see them.
+
+## Set up for the first time
+
+The first command writes a starter config file, which you then edit to name the NAS and the folders.
+Check the file, look at what it selects, create the repository once, and make the first backup. With an
+`[smb]` section, `config check --connect` also tries the connection, and it reports that there is no
+repository until `repo init` has run.
+
+```bash
+chronocopy config init
+chronocopy config edit
+chronocopy config check
+chronocopy config evaluate --level 1
+chronocopy repo init
+chronocopy backup
+```
+
+## See what will be backed up and where the size is
+
+`config evaluate` lists every file that the config selects, without the NAS. With `--level` it adds them up
+by folder instead, which is the quickest way to find what is worth excluding. `--level 0` shows only the
+totals of each source.
+
+```bash
+chronocopy config evaluate --level 1
+chronocopy config evaluate --level 3
+chronocopy config evaluate
+```
+
+## Get back the previous version of a file
+
+Start by looking at the versions that exist for the file, and then restore the one just before the
+newest into a folder of your choice.
+
+```bash
+chronocopy versions 'dev/project/src/main.rs'
+chronocopy restore --version '~1' --to ~/Restore 'dev/project/src/main.rs'
+```
+
+## Restore a folder as it was on a date
+
+When you remember that everything in a folder was still fine on a particular day, you can ask for it
+exactly as it looked back then.
+
+```bash
+chronocopy restore --date 2026-12-01 --to ~/Restore 'docs/reports'
+```
+
+## Restore every PDF
+
+Patterns can reach through all the subfolders of a source, which makes it easy to collect every file of
+one type from the newest backup.
+
+```bash
+chronocopy restore --date latest --to ~/Restore 'docs/**/*.pdf'
+```
+
+## Get back deleted files
+
+The first command shows you which files have been deleted since they were backed up, and the second one
+brings back the one that you are looking for.
+
+```bash
+chronocopy ls --deleted
+chronocopy restore --deleted --to ~/Restore 'docs/old-notes.md'
+```
+
+## Restore a whole Mac
+
+If you are moving to a new machine, first make sure that the config file on the new Mac uses the same
+`host` name as the old one did, and then restore everything from the latest backup.
+
+```bash
+chronocopy restore --date latest --to ~/Restore
+```
+
+## See what changed since the last backup
+
+This shows what the next backup would copy, without actually copying anything.
+
+```bash
+chronocopy diff
+```
+
+## Back up automatically
+
+This installs a launchd agent that runs the backup every 4 hours. The second command shows whether the
+agent is installed and loaded, the third shows what the runs did (`--failed` keeps only the ones that ended in
+an error), and the fourth removes the agent again. Leave out `--every` to back up every hour.
+
+```bash
+chronocopy schedule install --every 4
+chronocopy schedule status
+chronocopy schedule log --failed
+chronocopy schedule uninstall
+```
+
+## Free space on a schedule
+
+With `--maintain` the scheduled runs also do `compress` once a day and `cleanup` once a week, as far as
+`retention` in the config says how. They do so from 09:00 on, or from the hour you give, as in `--maintain 13`;
+a run that could not happen then, because the Mac slept or the NAS was out of reach, is made up by a later one. Both then delete from the NAS without asking, so look at the dry runs
+first, and set it up only if the person asked for it.
+
+```bash
+chronocopy compress --dry-run
+chronocopy cleanup --dry-run
+chronocopy schedule install --maintain
+```
+
+## Let scheduled runs reach your folders
+
+The first scheduled run makes macOS ask whether chronocopy may use the network volume and each protected
+folder in the config, such as Documents and Desktop, and it remembers the answers. To avoid the questions,
+add the program under System Settings → Privacy & Security → Full Disk Access. A permission given to
+Terminal does not apply to scheduled runs. A build you made yourself asks on every run until it is signed,
+and `schedule install` warns about that and names the command that fixes it.
+
+## See why the NAS is busy
+
+This lists the other chronocopy processes on this Mac, and the computers that are backing up or deleting
+old data right now.
+
+```bash
+chronocopy ps
+```
+
+## Find when a file changed
+
+You do not need to know exactly where a file is in order to look up its history, because a pattern will
+find it in any source and any folder.
+
+```bash
+chronocopy versions '*/**/budget.xlsx'
+```
+
+## Check that backups are recent
+
+This exits with code 5 when the newest snapshot is older than 26 hours, or when there is none, and with 0
+otherwise. It reads only the manifests, so it is much quicker than `status`, which also scans your folders.
+A backup that finds nothing to change writes no snapshot, so use a period longer than your longest stretch
+without changes. The JSON has `freshness` and the `dedup` ratio.
+
+```bash
+chronocopy snapshots --max-age 26h --json
+echo $?
+```
+
+## Free space on the NAS
+
+Check how much space the backup is using, then preview what a cleanup with a shorter retention period
+would remove, and run it for real once you are happy with the list.
+
+```bash
+chronocopy status
+chronocopy cleanup --keep-days 60 --dry-run
+chronocopy cleanup --keep-days 60
+```
+
+## Keep hourly snapshots for a week, then one a day
+
+`compress` keeps the last snapshot of each day older than the number you give, and deletes the file
+versions that only the other snapshots of that day held. Preview it first.
+
+```bash
+chronocopy compress --after-days 7 --dry-run
+chronocopy compress --after-days 7
+```
+
+## Remove something from all history
+
+Sometimes a file should never have been backed up in the first place. The `purge` command removes it
+from every snapshot, and it is a good habit to do a dry run before the real one.
+
+```bash
+chronocopy purge 'dev/**/*.log' --dry-run
+chronocopy purge 'dev/**/*.log'
+```
+
+## Check that the backup is healthy
+
+Both checks read every snapshot manifest and inventory and verify its checksum. The quick check only
+confirms that the stored files exist and have the right size, while the full check reads their content as
+well, so it takes considerably longer.
+
+```bash
+chronocopy check --quick
+chronocopy check
+```
+
+## Know what is not backed up
+
+For every regular file chronocopy keeps the content, name, modification time and permissions. It does not
+keep:
+
+- the owner and group of a file, the setuid, setgid and sticky bits, or the permissions of folders;
+- extended attributes, Finder tags, access control lists and resource forks;
+- symbolic links and empty folders;
+- files whose names are not valid UTF-8, which are skipped with a warning.
+
+A file over the size limit (100 MB unless `[large_files]` says otherwise) keeps one current copy without
+history, so restoring an earlier date gives the newest copy. A source folder that is missing, unreadable or
+suddenly empty is skipped with a warning and its last backup stays as it was.
+
+## When something goes wrong
+
+| Message | What to do |
+| --- | --- |
+| `no repository at …` | The share is not mounted, or `repo init` has not been run |
+| `share smb://… not reachable` | Check that the NAS is on and that the `[smb]` section is right |
+| `the repository is locked by …` | Look at `ps`. Add `--break-lock` only if the run that holds the lock has crashed |
+| `others can read the password` | `chmod 600` the config file |
+| `… is newer than the last snapshot` | A backup was interrupted; run `backup` again |
+| `source … skipped` | The folder is missing or unreadable; check its path and the macOS privacy settings |
+| `DAMAGED` or `MISSING` from `check` | `backup` does not repair these by itself. Delete a damaged file on the NAS, after asking the person, then run `backup --rehash` |
