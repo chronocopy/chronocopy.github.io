@@ -1,0 +1,69 @@
+---
+import { to } from '../config/links';
+import { SITE } from '../config/site';
+import Desk from './hero/Desk.astro';
+import Room from './hero/Room.astro';
+---
+
+<div class="hero">
+  <Room />
+
+  <div class="wrap intro">
+    <h1>{SITE.name}</h1>
+    <p>Your files, the way they were an hour ago, last Tuesday or before that deletion, kept on your own NAS.</p>
+    <p class="actions">
+      <a class="button" href={to('install/')}> Install it </a>
+      <a class="button light" href={to('how-it-works/')}> See how it works </a>
+    </p>
+  </div>
+
+  <Desk />
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    background: linear-gradient(175deg, #7b664c 0%, #b39a74 34%, #e4d3b3 62%, #f3e9d6 100%);
+    text-align: center;
+    color: var(--paper);
+    isolation: isolate;
+  }
+
+  .intro {
+    text-shadow: 0 2px 18px rgb(50 32 12 / 65%);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(3.2rem, 12vw, 8.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .intro p {
+    max-width: 40rem;
+    margin: 0.5rem auto 0;
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    font-weight: 500;
+  }
+
+  .intro .actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    text-shadow: none;
+  }
+
+  .light {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+
+  .light:hover {
+    background: var(--cream);
+  }
+</style>

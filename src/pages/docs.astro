@@ -1,0 +1,81 @@
+---
+import CommandCard from '../components/CommandCard.astro';
+import CommandNav from '../components/CommandNav.astro';
+import KeyTable from '../components/KeyTable.astro';
+import PageHead from '../components/PageHead.astro';
+import Rich from '../components/Rich.astro';
+import { EXIT_CODES, GLOBAL_FLAGS, GROUPS } from '../config/commands';
+import { to } from '../config/links';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Command reference"
+  description="Every chronocopy command and flag, with what it does, when to use it and what to watch out for."
+>
+  <PageHead eyebrow="Docs" title="Every command and every switch">
+    <p>
+      I wrote this page to be searched rather than read from top to bottom. Each entry says what the command does, when
+      it earns its place and where it can bite, followed by the combinations that are useful in practice. If you are new
+      here,
+      <a class="inline" href={to('install/')}>the installation guide</a>
+      is the gentler door.
+    </p>
+  </PageHead>
+
+  <div class="wrap layout">
+    <CommandNav />
+
+    <div class="content">
+      <section id="global">
+        <h2>Global options</h2>
+        <p>
+          The shape is always <code>chronocopy [OPTIONS] &lt;COMMAND&gt;</code>, and these switches work with every
+          command, before or after its name.
+        </p>
+        <KeyTable rows={GLOBAL_FLAGS} />
+      </section>
+
+      {GROUPS.map(({ id, title, intro, commands }) => <section {id}>
+        <h2>{title}</h2>
+        <p>
+          <Rich text={intro} />
+        </p>
+        {commands.map(command => (
+          <CommandCard {command} />
+        ))}
+      </section>)}
+
+      <section id="exit-codes">
+        <h2>Exit codes</h2>
+        <p>
+          Scripts can tell how a run went from its exit code. Without a terminal chronocopy never stops to ask anything.
+        </p>
+        <KeyTable rows={EXIT_CODES} plain />
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .inline {
+    color: var(--amber-bright);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-block: 3rem;
+  }
+
+  section + section {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

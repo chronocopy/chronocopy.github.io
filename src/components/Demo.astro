@@ -1,0 +1,25 @@
+---
+import type { ImageMetadata } from 'astro';
+
+export interface Props {
+  image: ImageMetadata;
+  alt: string;
+}
+
+const {
+  image: { src, width, height },
+  alt
+} = Astro.props;
+---
+
+<img {src} {width} {height} {alt} loading="lazy" />
+
+<style>
+  img {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 2rem 0;
+  }
+</style>

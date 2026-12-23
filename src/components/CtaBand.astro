@@ -1,0 +1,46 @@
+---
+import { to } from '../config/links';
+import InstallCommand from './InstallCommand.astro';
+
+export interface Props {
+  title: string;
+  href?: string;
+  label?: string;
+}
+
+const { title, href = to('install/#first-backup'), label = 'Make your first backup' } = Astro.props;
+---
+
+<aside aria-label="Install chronocopy">
+  <div class="wrap split reveal">
+    <div>
+      <h2>{title}</h2>
+      <p>
+        <slot />
+      </p>
+      <a class="button" href={href}>
+        {label}
+      </a>
+    </div>
+    <InstallCommand />
+  </div>
+</aside>
+
+<style>
+  aside {
+    background: var(--amber-bright);
+    color: var(--ink);
+    padding: clamp(3rem, 7vw, 4.5rem) 0;
+  }
+
+  .button {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+
+  .button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--cream);
+  }
+</style>

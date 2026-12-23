@@ -1,0 +1,127 @@
+---
+import logo from '../assets/brand/chronocopy-lockup-light.svg';
+import { NAV, to } from '../config/links';
+import { SITE } from '../config/site';
+
+const current = Astro.url.pathname;
+---
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href={to()}>
+      <img src={logo.src} alt={`${SITE.name} home`} width="159" height="40" />
+    </a>
+    <button type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Main">
+      <ul>
+        {NAV.map(({ path, label }) => <li>
+          <a href={to(path)} aria-current={current === to(path) ? 'page' : undefined}>
+            {label}
+          </a>
+        </li>)}
+      </ul>
+      <a class="button" href={SITE.repository}> GitHub </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector('header button');
+  button?.addEventListener('click', () =>
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'))
+  );
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    display: flex;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li a {
+    display: block;
+    border-top: 3px solid transparent;
+    padding: 0.4rem 0;
+    color: var(--ink);
+    font-family: var(--heading);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  li a:hover,
+  li a[aria-current] {
+    border-color: var(--amber);
+    color: var(--amber-text);
+  }
+
+  .button {
+    padding-block: 0.4rem;
+  }
+
+  button {
+    display: none;
+    font: inherit;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 60rem) {
+    :global(.js) button {
+      display: block;
+    }
+
+    :global(.js) nav {
+      display: none;
+    }
+
+    :global(.js) button[aria-expanded='true'] + nav {
+      display: flex;
+    }
+
+    nav {
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+  }
+</style>

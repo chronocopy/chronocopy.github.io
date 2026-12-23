@@ -1,0 +1,171 @@
+---
+import CmdLink from '../components/CmdLink.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Demo from '../components/Demo.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Snippet from '../components/Snippet.astro';
+import backup from '../assets/demos/demo-backup.svg';
+import ui from '../assets/demos/demo-ui.svg';
+import { doc, to } from '../config/links';
+import { SITE } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const toc: [string, string][] = [
+  ['what', 'What you get'],
+  ['brew', 'Homebrew'],
+  ['download', 'Download'],
+  ['configure', 'Configure'],
+  ['repository', 'Repository'],
+  ['first-backup', 'First backup'],
+  ['automate', 'Automate']
+];
+
+const upgrade = `brew update && brew upgrade chronocopy
+chronocopy schedule install   # with the same options as before`;
+
+const manual = `shasum -a 256 -c chronocopy-*.tar.gz.sha256
+tar -xzf chronocopy-*.tar.gz chronocopy
+xattr -d com.apple.quarantine chronocopy
+sudo mv chronocopy /usr/local/bin/`;
+
+const config = `repo = "/Volumes/backup/chronocopy"   # or an [smb] section instead
+host = "my-mac"
+
+[[source]]
+name = "docs"
+path = "~/Documents"`;
+
+const commands = `chronocopy config init
+chronocopy config edit
+chronocopy config check`;
+---
+
+<BaseLayout
+  title="Install"
+  description="Install chronocopy with Homebrew or from GitHub, write the config, create the repository and schedule hourly backups."
+>
+  <PageHead eyebrow="Install" title="From nothing to an hourly backup" {toc}>
+    <p>
+      You will need a Mac, a shared folder on a NAS and a little patience for a text file. Take it one step at a time,
+      because there is no hurry and each step can be checked before the next.
+    </p>
+  </PageHead>
+
+  <Section id="what" eyebrow="What you get" title="One native program, and nothing underneath it">
+    <div class="split">
+      <div>
+        <p>
+          chronocopy is a single native macOS binary written in Rust. There is no Java or Node to install first and no
+          runtime to keep up to date, and to reach the NAS it uses the SMB support that macOS already has. It is open
+          source under the MIT license, so you can <a href={SITE.repository}>read every line of it</a> before you let it
+          near your files.
+        </p>
+        <p>
+          It lives in the terminal and is made for people who feel at home there. If typing paths is not what you feel
+          like today,
+          <CmdLink id="ui" />
+          opens a modest full-screen window in the same terminal, where you can browse snapshots and restore from them.
+        </p>
+      </div>
+      <Demo image={ui} alt="The text window of chronocopy ui with snapshots, folders and file versions" />
+    </div>
+  </Section>
+
+  <Section id="brew" eyebrow="Recommended" title="The short way: Homebrew" tone="mist" narrow>
+    <Snippet code={SITE.install} />
+    <p>
+      New releases arrive in the Homebrew tap, but your copy does not change behind your back. When you want the newer
+      one, you upgrade it, and if you use a schedule you install that again, since macOS remembers the signature of the
+      program it was told to run. It is still a good deal simpler than swapping binaries by hand.
+    </p>
+    <Snippet code={upgrade} />
+  </Section>
+
+  <Section id="download" eyebrow="By hand" title="Or take the build from GitHub" narrow>
+    <p>
+      Each <a href={`${SITE.repository}/releases`}>release</a> comes with a ready-made archive and its checksum. The
+      builds are for Apple Silicon and need macOS 11 or newer. They are not notarized by Apple yet, which is why the
+      third line below is needed once.
+    </p>
+    <Snippet code={manual} />
+    <p>
+      On an Intel Mac, or if you simply prefer to compile what you run, clone the repository, make sure
+      <a href="https://rustup.rs">Rust</a> is installed and run <code>cargo install --locked --path .</code> in the
+      project folder.
+    </p>
+  </Section>
+
+  <Section id="configure" eyebrow="Step 1" title="Tell it where and what" tone="mist" narrow>
+    <p>
+      The first command writes a starter file to <code>~/.config/chronocopy/config.toml</code> and fills in the name of
+      your Mac. It never overwrites one that exists, so it is safe to run. The second opens it in your editor, and the
+      third tells you whether everything in it makes sense.
+    </p>
+    <Snippet code={commands} />
+    <p>
+      Stripped to the minimum, a config looks like this, and there is a page about
+      <a href={to('config/#example')}>everything else it can hold</a>, including
+      <a href={to('config/#location')}>the two ways to reach the NAS</a>.
+    </p>
+    <Snippet code={config} />
+    <p>
+      If you let chronocopy connect by itself through an <code>[smb]</code> section, remember that the password sits in
+      that file as plain text, so protect it with <code>chmod 600</code>. The files on the NAS are not encrypted either;
+      they stay ordinary files, which I count as a feature, though you should decide with your eyes open.
+      <CmdLink id="config-check" label="config check --connect" />
+      tries the connection, and
+      <CmdLink id="config-evaluate" label="config evaluate --level 1" />
+      shows what your rules select and how large it is, without needing the NAS at all.
+    </p>
+  </Section>
+
+  <Section id="repository" eyebrow="Step 2" title="Create the repository, once" narrow>
+    <Snippet code="chronocopy repo init" />
+    <p>
+      This creates the storage area on the NAS, and it is nothing more than a handful of ordinary folders and a small
+      file that describes them. There is no magic inside and no private container format. It is yours: you can look into
+      it whenever you like.
+    </p>
+  </Section>
+
+  <Section id="first-backup" eyebrow="Step 3" title="Look first, then back up" tone="mist">
+    <div class="split">
+      <div>
+        <p>
+          <CmdLink id="diff" />
+          shows what would be copied and how many bytes that is, without changing anything. When the list looks right,
+          <CmdLink id="backup" />
+          makes your first snapshot.
+        </p>
+        <p>
+          My advice is to grow into it. Begin with your documents folder alone, see how it goes, then add your
+          development folder, then whatever else you would hate to lose. Experiment, restore a file or two into a
+          temporary folder and poke around. It is much nicer to discover a wrong exclude pattern now than on the day you
+          need the file.
+        </p>
+      </div>
+      <Demo image={backup} alt="chronocopy diff lists the changes and chronocopy backup copies them" />
+    </div>
+  </Section>
+
+  <Section id="automate" eyebrow="Step 4" title="Hand it over to the clock" narrow>
+    <p>Once you have made a few backups by hand and trust what you see, install the schedule.</p>
+    <Snippet code="chronocopy schedule install" />
+    <p>
+      From then on it runs every hour while you are logged in. On the first of those runs macOS will ask whether
+      chronocopy may use the network volume and protected folders such as Documents and Desktop. Click
+      <strong>Allow</strong> on each, or add the program under Full Disk Access in System Settings to be done with the
+      questions.
+    </p>
+    <p>
+      Then leave it alone for a few hours, or better a few days, and come back to see how many
+      <a href={doc('snapshots')}>snapshots</a> have gathered. The <a href={to('daily-use/#logs')}>log of the runs</a>
+      will tell you what each of them did.
+    </p>
+  </Section>
+
+  <CtaBand title="Installed? Here is what comes next." href={to('daily-use/')} label="Living with chronocopy">
+    There is pleasantly little of it, but a few habits are worth forming in the first week.
+  </CtaBand>
+</BaseLayout>

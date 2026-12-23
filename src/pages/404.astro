@@ -1,12 +1,14 @@
 ---
+import PageHead from '../components/PageHead.astro';
+import { to } from '../config/links';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title="Page not found" noindex>
-  <h1>Page not found</h1>
-  <p>
-    <a href={base}>Back to the home page</a>
-  </p>
+  <PageHead eyebrow="404" title="Page not found">
+    <p>This page is not in any snapshot I can find, so it is probably best to start again from the beginning.</p>
+    <p>
+      <a class="button ghost" href={to()}> Back to the home page </a>
+    </p>
+  </PageHead>
 </BaseLayout>

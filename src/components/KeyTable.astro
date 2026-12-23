@@ -1,0 +1,22 @@
+---
+import Rich from './Rich.astro';
+
+export interface Props {
+  rows: [key: string, text: string][];
+  /** Show the keys in the normal font rather than as code */
+  plain?: boolean;
+}
+
+const { rows, plain = false } = Astro.props;
+---
+
+<table>
+  <tbody>
+    {rows.map(([key, text]) => <tr>
+      <th scope="row">{plain ? key : <code>{key}</code>}</th>
+      <td>
+        <Rich {text} />
+      </td>
+    </tr>)}
+  </tbody>
+</table>

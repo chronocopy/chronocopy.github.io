@@ -4,5 +4,6 @@
   "printWidth": 120,
   "arrowParens": "avoid",
   "plugins": ["prettier-plugin-astro"],
+  "astroCompressHTML": "html",
   "overrides": [{ "files": "*.astro", "options": { "parser": "astro" } }]
 }

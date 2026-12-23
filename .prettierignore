@@ -1,3 +1,5 @@
 docs/
 .astro/
 package-lock.json
+# Google Search Console checks the exact content
+public/google*.html

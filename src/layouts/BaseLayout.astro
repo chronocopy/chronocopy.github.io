@@ -1,6 +1,9 @@
 ---
+import { Font } from 'astro:assets';
 import type { ComponentProps } from 'astro/types';
 
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 import Seo from '../components/seo/Seo.astro';
 import { SITE } from '../config/site';
 import '../styles/global.css';
@@ -20,12 +23,33 @@ export type Props = ComponentProps<typeof Seo>;
     <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <Font cssVariable="--font-roboto" preload={[{ weight: '400' }, { weight: '500' }]} />
+    <Font cssVariable="--font-ubuntu" preload />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <Seo {...Astro.props} />
     <slot name="head" />
   </head>
   <body>
+    <Header />
     <main>
       <slot />
     </main>
+    <Footer />
+    <script>
+      const observer = new IntersectionObserver(
+        entries =>
+          entries
+            .filter(entry => entry.isIntersecting)
+            .forEach(({ target }) => {
+              target.classList.add('visible');
+              observer.unobserve(target);
+            }),
+        // Any visible part counts, because a long section never fits the screen as a whole
+        { threshold: 0, rootMargin: '0px 0px -8% 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+    </script>
   </body>
 </html>

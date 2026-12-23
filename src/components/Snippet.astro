@@ -1,0 +1,18 @@
+---
+export interface Props {
+  code: string;
+  /** Wrap long lines, for text that is prose rather than a command */
+  wrap?: boolean;
+}
+
+// The tags stay on one line, since a <pre> shows every space and line break inside it
+const { code, wrap = false } = Astro.props;
+---
+
+<pre class:list={{ prose: wrap }}><code>{code}</code></pre>
+
+<style>
+  .prose {
+    white-space: pre-wrap;
+  }
+</style>

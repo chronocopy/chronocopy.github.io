@@ -1,15 +1,207 @@
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  --ink: #16191f;
+  --ink-soft: #454b57;
+  --night: #16191f;
+  --night-soft: #a9aeb8;
+  --cream: #f4f1ea;
+  --mist: #f4f4f4;
+  --paper: #fff;
+  --amber: #dc8a1a;
+  --amber-bright: #f0a43a;
+  /* Darker amber for small text on light backgrounds, where the logo amber is hard to read */
+  --amber-text: #955a05;
+  --line: #e4e4e4;
+  --shadow: 0 10px 30px rgb(22 25 31 / 10%);
+  --radius: 0.5rem;
+  --heading: var(--font-ubuntu);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --header-height: 4.5rem;
+  color-scheme: light;
+  font-family: var(--font-roboto);
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html:focus-within {
+  scroll-behavior: smooth;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
 body {
   margin: 0;
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--heading);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  margin: 0 0 1.25rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--amber-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+a {
+  color: var(--amber-text);
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  background: rgb(127 127 127 / 15%);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: var(--night);
+  color: var(--cream);
+  border: 1px solid #333845;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wrap {
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--amber);
+  border-radius: 0.3rem;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.button:hover {
+  background: var(--amber-bright);
+}
+
+.button.ghost {
+  background: transparent;
+  border-color: var(--amber-bright);
+  color: var(--amber-bright);
+}
+
+.button.ghost:hover {
+  background: var(--amber-bright);
+  color: var(--ink);
+}
+
+.cards {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem;
+}
+
+.card h3 {
+  margin-top: 0.5rem;
+}
+
+.split {
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  align-items: center;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+/* Fade-in on scroll; without JavaScript everything is simply visible */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s ease;
+  }
+
+  .js .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
 }

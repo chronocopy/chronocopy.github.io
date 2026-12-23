@@ -1,8 +1,57 @@
 ---
-import InstallCommand from '../components/InstallCommand.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Hero from '../components/Hero.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
+import Section from '../components/Section.astro';
+import TopicCard from '../components/TopicCard.astro';
+import { to } from '../config/links';
 import { SITE } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const topics = [
+  {
+    title: 'Only the differences',
+    path: 'how-it-works/#snapshots',
+    link: 'How snapshots work',
+    icon: 'M4 4h10l6 6v10H4zM14 4v6h6M8 15h8M12 11v8',
+    text: 'A file that has not changed since the last run costs you nothing, and identical files are stored once, so hourly backups do not mean hourly gigabytes.'
+  },
+  {
+    title: 'Back to any day',
+    path: 'how-it-works/#restore',
+    link: 'How restoring works',
+    icon: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l4 2',
+    text: "Ask for a folder as it looked on a date you name, or fetch a file you deleted last week, and you can always restore it somewhere else, well away from today's version."
+  },
+  {
+    title: 'One NAS, all your Macs',
+    path: 'how-it-works/#many-macs',
+    link: 'Sharing a repository',
+    icon: 'M3 5h11v9H3zM1 17h15M17 8h5v11h-5zM19 16h1',
+    text: "Your own laptop, the company one and the family's machines can share a single repository, where the same holiday photo takes up its space only once."
+  },
+  {
+    title: 'First backup in minutes',
+    path: 'install/#first-backup',
+    link: 'Walk through it',
+    icon: 'M13 2 4 14h7l-1 8 9-12h-7z',
+    text: 'Install it, write a short config file, look at what would be copied and then let it run. I would start with one folder and grow from there.'
+  },
+  {
+    title: 'Runs by itself',
+    path: 'daily-use/#schedule',
+    link: 'Living with it',
+    icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5h4',
+    text: 'One command puts it on an hourly schedule, and from then on the only thing left for you to do is to glance at the log every once in a while.'
+  },
+  {
+    title: 'Ask your AI assistant',
+    path: 'daily-use/#ai',
+    link: 'How to ask it',
+    icon: 'M4 5h16v11H9l-5 4zM9 10h.01M12 10h.01M15 10h.01',
+    text: 'An assistant that can run commands is able to search your backups for you, so you do not have to remember a single switch. Do ask it to only look.'
+  }
+];
 
 const app = {
   '@type': 'SoftwareApplication',
@@ -21,10 +70,50 @@ const app = {
 <BaseLayout>
   <JsonLd slot="head" data={{ '@type': 'WebSite', name: SITE.name, url: SITE.url }} />
   <JsonLd slot="head" data={app} />
-  <h1>{SITE.name}</h1>
-  <p>{SITE.description}</p>
-  <InstallCommand />
-  <p>
-    <a href={SITE.repository}>Source code and documentation on GitHub</a>
-  </p>
+
+  <Hero />
+
+  <Section id="why" eyebrow="Why another backup tool" title="I still think Time Machine is good at its job" narrow>
+    <p>
+      If what you want is a copy of absolutely everything, and the comfort of bringing a whole Mac back with a single
+      move, then Time Machine does that well, and I would not try to talk you out of it. The trouble, at least in my
+      experience, is the price of that completeness. It works very often and for a very long time, I can hear the disks
+      of my NAS churning through yet another run, and almost every hour it seems to discover somewhere between twenty
+      and a hundred thousand changes that it feels obliged to save.
+    </p>
+    <p>
+      Most of those changes are nothing I would ever ask to get back. What I care about are the folders where my work
+      lives, and it seemed to me that a tool which looks only there, and copies only what is really different, could run
+      every hour without anybody noticing. That is what chronocopy does. It will not rebuild your whole Mac, and it is
+      not meant to replace the tool that can.
+    </p>
+  </Section>
+
+  <Section id="who" eyebrow="Who it is for" title="For people who run their Mac, not only use it" tone="night" narrow>
+    <p>
+      I picture the reader of this page as a developer on macOS who is at home on the command line, who knows roughly
+      what is in every folder they own, and who has probably written an <code>rsync</code> one-liner for backups at some
+      point. A line like that gives you a copy of today. It does not give you yesterday, and it happily mirrors your
+      mistakes onto the NAS along with everything else.
+    </p>
+    <p>
+      chronocopy keeps real, dated snapshots instead. Once it is on a schedule it works in near real-time, which here
+      means every hour, and that is a different world from a backup you remember to make at the end of the day, or three
+      times a week if the week was kind to you. You set it up once, in one text file, and after that it gets on with it.
+    </p>
+    <p>
+      <a class="button ghost" href={to('how-it-works/#snapshots')}> What a snapshot really is </a>
+    </p>
+  </Section>
+
+  <Section id="topics" eyebrow="Where to go next" title="Six things worth knowing" tone="mist" center>
+    <div class="cards">
+      {topics.map(({ text, ...topic }) => <TopicCard {...topic}>{text}</TopicCard>)}
+    </div>
+  </Section>
+
+  <CtaBand title="Try it on one folder this afternoon">
+    Homebrew is the shortest way in. The first backup of a documents folder is usually a good place to find out whether
+    this way of working suits you.
+  </CtaBand>
 </BaseLayout>

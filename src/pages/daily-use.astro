@@ -1,0 +1,109 @@
+---
+import CmdLink from '../components/CmdLink.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Snippet from '../components/Snippet.astro';
+import { doc, to } from '../config/links';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const toc: [string, string][] = [
+  ['schedule', 'Nothing to do'],
+  ['logs', 'Reading the log'],
+  ['sleep', 'A closed Mac'],
+  ['ai', 'Asking an AI'],
+  ['check', 'Peace of mind']
+];
+
+const prompt = `Help me look through my chronocopy backups. Read "chronocopy llm-guide" first.
+Work read-only: you may run snapshots, ls, versions, diff and status, always with --json.
+Do not run backup, restore, cleanup, compress or purge, and do not change the schedule or my config.
+
+Question: when did docs/budget.xlsx last change?`;
+---
+
+<BaseLayout
+  title="Daily use"
+  description="What living with chronocopy looks like: scheduled runs, the log, asking an AI assistant about your backups and checking them."
+>
+  <PageHead eyebrow="Daily use" title="Mostly, you do nothing" {toc}>
+    <p>
+      The best thing I can say about a backup is that I forget about it. Here is what remains for you to do, which is
+      not much, and a couple of things that turn out to be handy.
+    </p>
+  </PageHead>
+
+  <Section id="schedule" eyebrow="Every day" title="With a schedule, the work is already done" narrow>
+    <p>
+      If you have <a href={to('install/#automate')}>installed the schedule</a>, your part is over. The runs happen every
+      hour, a run that was missed during sleep is made up when the Mac wakes, and an hour in which nothing changed
+      simply produces no snapshot.
+    </p>
+    <p>
+      If you have not set that up yet, then it falls to you to run
+      <CmdLink id="backup" />
+      regularly. It works, but I would not bet on anybody's discipline in a busy week, my own included.
+    </p>
+  </Section>
+
+  <Section id="logs" eyebrow="Now and then" title="An occasional look for failures" tone="mist" narrow>
+    <p>
+      Silence is pleasant, yet it can also mean that the NAS was switched off for three days. So once in a while I would
+      ask for the runs that ended in an error, and if the answer is empty, carry on with your life.
+    </p>
+    <Snippet code="chronocopy schedule log --failed" />
+    <p>
+      Without <code>--failed</code> the <a href={doc('schedule-log')}>same command</a> shows the last five runs, and
+      <CmdLink id="status" />
+      tells you in its last line whether the schedule is still installed and loaded.
+    </p>
+  </Section>
+
+  <Section id="sleep" eyebrow="A closed Mac" title="Sleeping, but not entirely" narrow>
+    <p>
+      A closed Mac does not sleep as soundly as it looks, and in my experience backups can get made while the lid is
+      down and everything seems switched off. Do not take that as a promise, since what chronocopy guarantees is only
+      that a missed run starts when the machine wakes, but it is worth having a look in your own
+      <a href={to('daily-use/#logs')}>log</a> to see at what times your runs actually happened.
+    </p>
+  </Section>
+
+  <Section id="ai" eyebrow="With an assistant" title="Ask in your own words" tone="night" narrow>
+    <p>
+      You do not need to remember all the switches. An assistant that is able to run commands on your Mac, whether that
+      is Claude, Codex or Mistral in a desktop or coding app, can search your backups for you. chronocopy helps it
+      along:
+      <CmdLink id="llm-guide" label="llm-guide" />
+      prints the whole reference for an AI to read, and
+      <CmdLink id="global" label="--json" />
+      gives it answers it cannot misread.
+    </p>
+    <p>
+      You can, and you should, ask it to work read-only. Something like this is a reasonable way to begin, and finding
+      out what changed and when is exactly the kind of thing it does well.
+    </p>
+    <Snippet code={prompt} wrap />
+    <p>
+      Keep in mind that this is a request and not a lock, because chronocopy has no read-only switch of its own. If your
+      tool lets you restrict which commands the assistant may run, use that as well. Remember too that the names of your
+      files travel to the model along with the answers.
+    </p>
+  </Section>
+
+  <Section id="check" eyebrow="The first days" title="Reassure yourself early" narrow>
+    <p>
+      During the first few days I would run a <a href={doc('check')}>check</a> now and then, to see with my own eyes
+      that everything which should be on the NAS really is there.
+    </p>
+    <Snippet code="chronocopy check" />
+    <p>
+      It reads the stored files back, so it takes a while on a large repository, and <code>check --quick</code> is the
+      faster way that looks only at presence and size. There is more about it under
+      <a href={to('how-it-works/#check')}>how checking works</a>.
+    </p>
+  </Section>
+
+  <CtaBand title="Looking for a particular switch?" href={to('docs/')} label="Open the command reference">
+    Every command and flag is described there, together with when you might want it and what to watch out for.
+  </CtaBand>
+</BaseLayout>

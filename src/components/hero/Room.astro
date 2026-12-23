@@ -1,0 +1,44 @@
+<!-- The room behind the desk is drawn here, so that no photo is needed -->
+<div class="room" aria-hidden="true">
+  <span class="pane"></span>
+  <span class="pane"></span>
+  <span class="pane"></span>
+  <span class="glow"></span>
+</div>
+
+<style>
+  .room {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    filter: blur(14px);
+  }
+
+  .pane {
+    position: absolute;
+    top: -5%;
+    width: 17%;
+    height: 72%;
+    background: linear-gradient(#fdf6e6, #f6dfae);
+    border: 12px solid #8a6d4b;
+    opacity: 0.55;
+  }
+
+  .pane:nth-child(1) {
+    left: 4%;
+  }
+
+  .pane:nth-child(2) {
+    left: 63%;
+  }
+
+  .pane:nth-child(3) {
+    left: 82%;
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 78% 18%, rgb(255 236 190 / 85%), transparent 45%);
+  }
+</style>

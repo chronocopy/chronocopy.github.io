@@ -1,0 +1,51 @@
+---
+export interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  tone?: 'paper' | 'mist' | 'night';
+  center?: boolean;
+  narrow?: boolean;
+}
+
+const { id, eyebrow, title, tone = 'paper', center = false, narrow = false } = Astro.props;
+---
+
+<section id={id} class={tone}>
+  <div class:list={['wrap', 'reveal', { center, narrow }]}>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    {title && <h2>{title}</h2>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  section {
+    padding: clamp(3.5rem, 8vw, 6rem) 0;
+  }
+
+  .mist {
+    background: var(--mist);
+  }
+
+  .night {
+    background: var(--night);
+    color: var(--cream);
+  }
+
+  .night :global(a:not(.button, .card a)) {
+    color: var(--amber-bright);
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .narrow {
+    max-width: 48rem;
+  }
+
+  .night .eyebrow {
+    color: var(--amber-bright);
+  }
+</style>

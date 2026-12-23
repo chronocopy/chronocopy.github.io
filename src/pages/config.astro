@@ -1,0 +1,261 @@
+---
+import CmdLink from '../components/CmdLink.astro';
+import CtaBand from '../components/CtaBand.astro';
+import KeyTable from '../components/KeyTable.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Snippet from '../components/Snippet.astro';
+import { to } from '../config/links';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const toc: [string, string][] = [
+  ['file', 'The file'],
+  ['example', 'Full example'],
+  ['location', 'Where to'],
+  ['smb', 'SMB'],
+  ['sources', 'Folders'],
+  ['patterns', 'Patterns'],
+  ['gitignore', '.gitignore'],
+  ['large-files', 'Large files'],
+  ['retention', 'Retention'],
+  ['host-jobs', 'Host and jobs']
+];
+
+const commands = `chronocopy config init    # write a starter file
+chronocopy config edit    # open it, and check it on closing
+chronocopy config check   # check it whenever you like`;
+
+const example = `repo = "/Volumes/backup/chronocopy"   # or remove this line and use [smb] below
+host = "my-mac"
+jobs = 4
+
+exclude = ["**/.DS_Store", "**/.Trash/**"]   # applies to every source
+
+folders = ["~/Pictures", "~/Music"]           # sources "pictures" and "music"
+
+[[source]]
+name = "dev"
+path = "~/Development"
+exclude = ["**/node_modules/**", "**/target/**", "**/.venv/**"]
+gitignore = true
+gitignore_keep = [".env*"]
+
+[[source]]
+name = "docs"
+path = "~/Documents"
+
+[large_files]
+default_limit = "100MB"
+[large_files.by_extension]
+mov = "50MB"
+dmg = "0"
+iso = "0"
+
+[retention]
+keep_days = 90
+compress_after_days = 7`;
+
+const mounted = `repo = "/Volumes/backup/chronocopy"
+folders = ["~/Documents"]`;
+
+const smb = `folders = ["~/Documents"]
+
+[smb]
+host = "nas.local"
+share = "backup"
+user = "me"
+password = "your-password"
+path = "chronocopy"         # folder inside the share
+connect_timeout = "30s"
+retries = 3`;
+
+const sources = `repo = "/Volumes/backup/chronocopy"
+folders = ["~/Pictures"]
+
+[[source]]
+name = "work-docs"
+path = "~/Work/Documents"
+include = ["**/*.docx", "**/*.xlsx", "**/*.pdf"]
+exclude = ["drafts/"]`;
+
+const smbKeys: [string, string][] = [
+  [
+    'host',
+    'The name or address of the server, with an optional port such as `nas.local:1445`. No `smb://` and no user name in front.'
+  ],
+  ['share', 'The name of one share, without slashes.'],
+  ['user', 'The account on the NAS.'],
+  ['password', 'Its password, in plain text.'],
+  ['path', 'The folder inside the share that holds the repository. Left out, it is the share itself.'],
+  ['mount_point', 'Where the share gets mounted. The default is `~/.chronocopy/mnt/<share>`.'],
+  ['connect_timeout', 'How long to wait for the server, `30s` by default. You can write `ms`, `s`, `m`, `h` or `d`.'],
+  ['retries', 'How many times to try again, 3 by default.'],
+  ['verbose', 'Set it to `true` to see a line when chronocopy connects and disconnects.']
+];
+
+const patterns: [string, string][] = [
+  ['node_modules', 'Without a slash it matches at any depth, so every such folder or file is caught.'],
+  ['/build', 'A leading slash ties it to the top of the source folder.'],
+  ['drafts/', 'A trailing slash means folders only.'],
+  ['src/*.ts', '`*` never crosses a `/`, so this takes the files directly in `src` and nothing deeper.'],
+  ['**/*.log', '`**` crosses as many folders as it needs.'],
+  ['target/**', 'Skips everything inside, and chronocopy does not even walk into the folder.']
+];
+---
+
+<BaseLayout
+  title="Config file"
+  description="The chronocopy config file explained: the NAS location, folders, include and exclude patterns, large files and retention."
+>
+  <PageHead eyebrow="Config" title="One text file holds all your decisions" {toc}>
+    <p>
+      There is no settings window and no database behind it. What chronocopy knows about your backup is what you wrote
+      in one file, which you can read in a minute, copy to another Mac and keep wherever you like.
+    </p>
+  </PageHead>
+
+  <Section id="file" eyebrow="The file" title="Where it lives, and how to check it" narrow>
+    <p>
+      The file is written in TOML and sits at <code>~/.config/chronocopy/config.toml</code>. If you want a second setup,
+      for another NAS perhaps, put it in a file of its own and point at it with <code>--config</code>. Three commands
+      are all you need to work with it.
+    </p>
+    <Snippet code={commands} />
+    <p>
+      One thing I find reassuring is that it is strict. Should you write <code>excludes</code> where you meant
+      <code>exclude</code>, you get an error with the line number, and not a backup that quietly ignores your wish.
+      <CmdLink id="config-check" label="config check" />
+      is the quickest way to find out.
+    </p>
+  </Section>
+
+  <Section id="example" eyebrow="The whole picture" title="A complete example" tone="mist" narrow>
+    <p>
+      I find it easier to start from a whole file and cut away than to build one up from nothing, so here is everything
+      at once. The sections below go through it piece by piece.
+    </p>
+    <Snippet code={example} />
+    <p>
+      The order matters in one respect only: settings such as <code>repo</code>, <code>host</code>, <code>jobs</code>,
+      <code>exclude</code> and <code>folders</code> have to stand above the first line in square brackets, because TOML
+      would otherwise count them as part of that section.
+    </p>
+  </Section>
+
+  <Section id="location" eyebrow="Where to" title="A mounted folder, or let it connect" narrow>
+    <p>
+      You tell chronocopy where the repository is in exactly one of two ways. The short one is <code>repo</code>, a
+      folder on a share that you have already mounted yourself. chronocopy uses it as it finds it, and never mounts or
+      unmounts anything.
+    </p>
+    <Snippet code={mounted} />
+    <p>
+      The other is an <a href="#smb"><code>[smb]</code> section</a>, and then it connects on its own. Giving both, or
+      neither, is an error, and so is putting the repository inside one of the folders you back up.
+    </p>
+  </Section>
+
+  <Section id="smb" eyebrow="SMB" title="Letting chronocopy connect" tone="mist" narrow>
+    <p>
+      This is the convenient choice for scheduled backups, since nothing has to stay mounted in between. The share does
+      not show up in Finder while it is in use.
+    </p>
+    <Snippet code={smb} />
+    <KeyTable rows={smbKeys} />
+    <p>
+      About that password: it is stored as you typed it, so the file should be readable by you alone. The starter file
+      is created that way, and if others can read a file that holds a password, chronocopy warns you.
+    </p>
+    <Snippet code="chmod 600 ~/.config/chronocopy/config.toml" />
+  </Section>
+
+  <Section id="sources" eyebrow="Folders" title="What to back up" narrow>
+    <p>
+      For a folder that needs no rules of its own, a line in <code>folders</code> is enough. It is called after its last
+      part, in lower case, so <code>~/Pictures</code> becomes <code>pictures</code>. That name is what you use later
+      when you restore.
+    </p>
+    <p>
+      When a folder deserves more care, give it a <code>[[source]]</code> block with a <code>name</code> and a
+      <code>path</code>, which has to be absolute or start with <code>~/</code>. With <code>include</code> only the
+      matching files are taken, and <code>exclude</code> leaves things out. You need at least one folder of either kind,
+      and no two may end up with the same name.
+    </p>
+    <Snippet code={sources} />
+  </Section>
+
+  <Section id="patterns" eyebrow="Patterns" title="Much like .gitignore" tone="mist" narrow>
+    <p>
+      If you have ever written a <code>.gitignore</code> you will feel at home. These are the rules that
+      <code>include</code> and <code>exclude</code> follow.
+    </p>
+    <KeyTable rows={patterns} />
+    <p>
+      When a file matches both <code>include</code> and <code>exclude</code>, the exclude wins, and the
+      <code>exclude</code> at the top of the file applies to every source. There is one difference from git worth
+      remembering: a leading <code>!</code> does not bring anything back here.
+    </p>
+    <p>
+      To see what your patterns really select, without needing the NAS, run
+      <CmdLink id="config-evaluate" label="chronocopy config evaluate --level 1" />.
+    </p>
+  </Section>
+
+  <Section id="gitignore" eyebrow="For developers" title="Following your .gitignore files" narrow>
+    <p>
+      Add <code>gitignore = true</code> to a source and every <code>.gitignore</code> inside it is obeyed, each for its
+      own folder and below. Those above the source folder, your global ignore file and git itself are not consulted.
+    </p>
+    <p>
+      The catch is that the files git ignores are sometimes the ones you would miss most, a <code>.env</code> being the
+      obvious case. List them in <code>gitignore_keep</code> and they are saved anyway, although an <code>exclude</code>
+      still wins over that list. It only works together with <code>gitignore = true</code>.
+    </p>
+  </Section>
+
+  <Section id="large-files" eyebrow="Large files" title="Big files keep one copy, not a history" tone="mist" narrow>
+    <p>
+      Videos and disk images would fill a NAS quickly if every version were kept. A file over <code>default_limit</code
+      >, which is 100 MB unless you change it, is therefore stored as a single current copy.
+      <strong>Restoring an earlier date gives you the newest version of such a file.</strong>
+    </p>
+    <p>
+      Under <code>[large_files.by_extension]</code> you can set a different limit for a file type, and <code>"0"</code>
+      means that this type never keeps history. Upper or lower case in the extension makes no difference. Sizes can be
+      written as <code>KB</code>, <code>MB</code> and <code>GB</code>, counted in thousands, or as <code>KiB</code>,
+      <code>MiB</code> and <code>GiB</code>, counted in 1024s.
+    </p>
+  </Section>
+
+  <Section id="retention" eyebrow="Retention" title="How long to remember" narrow>
+    <p>
+      The two settings here are the defaults of two commands. <code>keep_days</code> tells
+      <CmdLink id="cleanup" label="cleanup" />
+      how much history to keep, and <code>compress_after_days</code> tells
+      <CmdLink id="compress" label="compress" />
+      how many days stay hour by hour before each older day is reduced to its last
+      <a href={to('how-it-works/#snapshots')}>snapshot</a>.
+    </p>
+    <p>
+      Writing them down deletes nothing by itself. History goes only when you run one of those commands, or when you
+      have asked the schedule to do it with <CmdLink id="schedule-install" label="--maintain" />. Leave a setting out
+      and its command has to be told the number each time.
+    </p>
+  </Section>
+
+  <Section id="host-jobs" eyebrow="Host and jobs" title="A name for the Mac, and how hard to push" tone="mist" narrow>
+    <p>
+      <code>host</code> is the name under which this Mac appears in the repository. Left out, it comes from the
+      computer's own name, with spaces and unusual characters turned into dashes. I would set it explicitly all the
+      same, because that name can change from one network to another, and a new name starts a new history.
+    </p>
+    <p>
+      <code>jobs</code> says how many files a backup copies at the same time, from 1 to 16, and it is 4 when you leave
+      it out. My experience is that somewhere between four and eight suits most NAS boxes.
+    </p>
+  </Section>
+
+  <CtaBand title="Config ready? Create the repository." href={to('install/#repository')} label="Continue the setup">
+    Once the check passes, one command prepares the place on the NAS, and after that you can make your first backup.
+  </CtaBand>
+</BaseLayout>

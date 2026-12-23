@@ -1,0 +1,92 @@
+---
+import type { Command } from '../config/commands';
+import Rich from './Rich.astro';
+import Snippet from './Snippet.astro';
+
+export interface Props {
+  command: Command;
+}
+
+const { id, name, usage, what, when, watch, flags = [], examples } = Astro.props.command;
+---
+
+<article {id}>
+  <h3>
+    <a href={`#${id}`}>chronocopy {name}</a>
+  </h3>
+  <Snippet code={usage} />
+  <p>
+    <Rich text={what} />
+  </p>
+  <p><strong>When to use it.</strong> <Rich text={when} /></p>
+  {watch && <p class="watch"><strong>Watch out.</strong> <Rich text={watch} /></p>}
+  {flags.length > 0 && <dl>
+    {flags.map(([flag, text]) => <div>
+      <dt>
+        <code>{flag}</code>
+      </dt>
+      <dd>
+        <Rich text={text} />
+      </dd>
+    </div>)}
+  </dl>}
+  <ul>
+    {examples.map(([command, text]) => <li>
+      <Snippet code={command} />
+      <span>
+        <Rich text={text} />
+      </span>
+    </li>)}
+  </ul>
+</article>
+
+<style>
+  article {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    margin-top: 0;
+    font-size: 1.4rem;
+  }
+
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .watch {
+    border-left: 3px solid var(--amber);
+    padding-left: 1rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0.15rem 0 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  ul {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 1rem;
+  }
+
+  li :global(pre) {
+    margin: 0 0 0.25rem;
+    padding: 0.5rem 0.9rem;
+  }
+
+  span {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+</style>

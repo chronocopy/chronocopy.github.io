@@ -1,0 +1,91 @@
+---
+import logo from '../assets/brand/chronocopy-lockup-dark.svg';
+import { to } from '../config/links';
+import { SITE } from '../config/site';
+
+const columns = [
+  {
+    title: 'Learn',
+    links: [
+      ['How it works', to('how-it-works/')],
+      ['Snapshots', to('how-it-works/#snapshots')],
+      ['Restoring', to('how-it-works/#restore')],
+      ['FAQ', to('faq/')]
+    ]
+  },
+  {
+    title: 'Use',
+    links: [
+      ['Install', to('install/')],
+      ['Config file', to('config/')],
+      ['Automatic backups', to('install/#automate')],
+      ['Daily use', to('daily-use/')],
+      ['Command reference', to('docs/')]
+    ]
+  },
+  {
+    title: 'Project',
+    links: [
+      ['Source code', SITE.repository],
+      ['Releases', `${SITE.repository}/releases`],
+      ['Changelog', `${SITE.repository}/blob/main/CHANGELOG.md`],
+      ['MIT license', `${SITE.repository}/blob/main/LICENSE`]
+    ]
+  }
+];
+---
+
+<footer>
+  <div class="wrap grid">
+    <div>
+      <img src={logo.src} alt={SITE.name} width="159" height="40" />
+      <p>
+        A small command line tool that keeps the earlier days of your files on your own NAS, as plain files you can
+        always open.
+      </p>
+    </div>
+    {columns.map(({ title, links }) => <nav aria-label={title}>
+      <h2>{title}</h2>
+      <ul>
+        {links.map(([label, href]) => <li>
+          <a href={href}>{label}</a>
+        </li>)}
+      </ul>
+    </nav>)}
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--night);
+    color: var(--night-soft);
+    padding: 4rem 0 3rem;
+  }
+
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  h2 {
+    color: var(--cream);
+    font-size: 1rem;
+    margin: 0 0 0.75rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: var(--night-soft);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--amber-bright);
+  }
+</style>

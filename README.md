@@ -17,6 +17,9 @@ a Rust command-line backup tool for macOS.
 ## Layout
 
 - `src/config/site.ts`: name, domain, default title and description
+- `src/config/links.ts`: the menu and the helper for internal links
+- `src/config/commands.ts`: the text of the Docs page, to be kept in step with the app's `docs/commands.md`
+- `src/assets/`: device pictures, and logo and demo SVGs copied from the app's `assets/`
 - `src/layouts/`: page shells
 - `src/components/`: Astro components (`seo/` holds meta tags and JSON-LD)
 - `src/pages/`: routes, `robots.txt` and the 404 page

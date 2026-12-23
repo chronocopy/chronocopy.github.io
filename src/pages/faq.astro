@@ -1,0 +1,65 @@
+---
+import CtaBand from '../components/CtaBand.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import { to } from '../config/links';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const questions = [
+  {
+    id: 'speed',
+    question: 'How fast is it?',
+    answer:
+      'Very fast, in my experience. It is a native program written in Rust, and it feels almost like a part of the operating system itself. What usually sets the pace is the NAS and the network between you, which is why several files are copied at once.',
+    link: ['how-it-works/#parallel', 'About parallel copying']
+  },
+  {
+    id: 'ui',
+    question: 'Is there a graphical interface?',
+    answer:
+      'It is a command line program first. If you run chronocopy ui, though, you get a windowed screen drawn with characters inside the terminal, which makes browsing and restoring a good deal more comfortable. The commands that delete from the NAS are deliberately not in it.',
+    link: ['install/#what', 'See what the window looks like']
+  },
+  {
+    id: 'price',
+    question: 'What does it cost?',
+    answer:
+      'Nothing. It is open source under the MIT license and free to use, and there is no subscription hiding behind it. What you pay for is the NAS you already own.',
+    link: ['install/#brew', 'Install it']
+  }
+];
+
+const faq = {
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer }
+  }))
+};
+---
+
+<BaseLayout title="FAQ" description="Short answers about chronocopy: its speed, its interface and its price.">
+  <JsonLd slot="head" data={faq} />
+
+  <PageHead eyebrow="FAQ" title="Questions that tend to come up">
+    <p>Only three for now. The list will grow as more of them arrive.</p>
+  </PageHead>
+
+  {questions.map(({ id, question, answer, link: [path, label] }, index) => <Section
+    {id}
+    title={question}
+    tone={index % 2 ? 'mist' : 'paper'}
+    narrow
+  >
+    <p>{answer}</p>
+    <p>
+      <a href={to(path)}>{label}</a>
+    </p>
+  </Section>)}
+
+  <CtaBand title="Something else on your mind?" href={to('docs/')} label="Search the reference">
+    The command reference answers most of the detailed ones, and the source code answers the rest.
+  </CtaBand>
+</BaseLayout>

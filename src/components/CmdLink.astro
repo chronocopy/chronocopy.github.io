@@ -1,0 +1,16 @@
+---
+import { GROUPS } from '../config/commands';
+import { doc } from '../config/links';
+
+export interface Props {
+  /** Anchor on the Docs page */
+  id: string;
+  /** Text of the link, when the full command name is not wanted */
+  label?: string;
+}
+
+const { id, label } = Astro.props;
+const name = GROUPS.flatMap(({ commands }) => commands).find(command => command.id === id)?.name;
+---
+
+<a href={doc(id)}><code>{label ?? `chronocopy ${name}`}</code></a>

@@ -1,0 +1,186 @@
+---
+import CmdLink from '../components/CmdLink.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Demo from '../components/Demo.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Snippet from '../components/Snippet.astro';
+import deleted from '../assets/demos/demo-deleted.svg';
+import restore from '../assets/demos/demo-restore.svg';
+import status from '../assets/demos/demo-status.svg';
+import { doc, to } from '../config/links';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const toc: [string, string][] = [
+  ['schedule', 'The hourly run'],
+  ['snapshots', 'Snapshots'],
+  ['compress', 'Tidying old days'],
+  ['restore', 'Getting files back'],
+  ['parallel', 'Parallel copy'],
+  ['many-macs', 'Many Macs'],
+  ['gitignore', '.gitignore'],
+  ['check', 'Checking']
+];
+
+const gitignore = `[[source]]
+name = "dev"
+path = "~/Development"
+exclude = [".git"]
+gitignore = true
+gitignore_keep = [".env*", "*.local.toml"]`;
+---
+
+<BaseLayout
+  title="How it works"
+  description="How chronocopy takes hourly snapshots of your folders to a NAS, stores only what differs and lets you restore any earlier day."
+>
+  <PageHead eyebrow="How it works" title="Your folders, remembered hour by hour" {toc}>
+    <p>
+      The idea is easy to tell: you choose the folders, you say where the NAS is, and at regular intervals whatever has
+      changed is carried over. The interesting part is what you can do with it afterwards.
+    </p>
+  </PageHead>
+
+  <Section id="schedule" eyebrow="The hourly run" title="You choose once, then it keeps going" narrow>
+    <p>
+      In a small config file you list the folders you want to protect, along with anything inside them that is not worth
+      keeping, such as <code>node_modules</code> or build output. After that chronocopy can
+      <a href={to('install/#automate')}>run on a schedule</a>, typically every hour while you are logged in, and copy
+      those folders to the NAS. A run that was due while the Mac was asleep starts when it wakes up.
+    </p>
+    <p>
+      There is nothing to subscribe to and no account to create. All it needs is a shared folder that can be read and
+      written reasonably quickly, which in practice means an SMB share on a NAS at home or in the office. Either you
+      mount the share yourself, or you give chronocopy the address and the password and it connects for the run and
+      disconnects when it is done.
+    </p>
+  </Section>
+
+  <Section id="snapshots" eyebrow="Snapshots" title="Looks like a full copy, costs like a difference" tone="mist">
+    <div class="split">
+      <div>
+        <p>
+          Every run that finds something new leaves behind a <strong>snapshot</strong>, which is a dated list of
+          everything in your folders as they were at that moment. If nothing has changed, no snapshot is written,
+          because there would be nothing to say.
+        </p>
+        <p>
+          When you look into a snapshot, all your files seem to be there, and in the sense that matters they are. What
+          actually travels to the NAS, however, is only what was different. If your folders add up to a gigabyte and you
+          edit one spreadsheet, the next run copies that spreadsheet and not the gigabyte. The comparison is made file
+          by file, so a changed file goes over in one piece, while an unchanged one, or one whose content is already
+          stored, is not sent again.
+        </p>
+        <p>
+          Just as important is what does <em>not</em> happen: there is no single mirror that gets overwritten. Earlier
+          versions stay where they are, and that includes files you have since deleted. So if something went missing two
+          days ago, you will find it in the snapshot from three days ago, and
+          <CmdLink id="versions" label="versions" />
+          will tell you when any file changed along the way.
+        </p>
+        <p>
+          There is one exception you should know about before you rely on it. To keep the NAS from filling up, files
+          over 100 MB (you can change the limit) are kept as <strong>a single current copy, without history</strong>.
+          And history does not last forever either: the
+          <CmdLink id="cleanup" label="cleanup" />
+          command removes what is older than the period you set.
+        </p>
+      </div>
+      <Demo
+        image={status}
+        alt="chronocopy snapshots lists the backups and chronocopy status compares folders with the NAS"
+      />
+    </div>
+  </Section>
+
+  <Section id="compress" eyebrow="Tidying old days" title="Ten days do not have to mean 240 snapshots" narrow>
+    <p>
+      Hourly detail is wonderful for this morning and rather tiring for last month. The
+      <CmdLink id="compress" label="compress" />
+      command therefore keeps every snapshot of the recent days and reduces each older day to its last one, which makes
+      the list far easier to search. With the starter settings that means today and the seven days before it stay hour
+      by hour, and everything earlier becomes daily.
+    </p>
+    <p>
+      The honest small print is that a version which existed only during one of those older days, because the file
+      changed again before the evening, is deleted. It is also not automatic unless you ask for it: you either run the
+      command yourself or install the schedule with <CmdLink id="schedule-install" label="--maintain" />. A dry run
+      shows you the plan before anything is removed.
+    </p>
+    <Snippet code="chronocopy compress --after-days 7 --dry-run" />
+    <p>The number of days can live in your config file, under <a href={to('config/#retention')}>retention</a>.</p>
+  </Section>
+
+  <Section id="restore" eyebrow="Getting files back" title="Pick a day, pick a folder, take it back" tone="night">
+    <div class="split">
+      <div>
+        <p>
+          When you want something back, you first look around. You can list your <a href={doc('snapshots')}>snapshots</a
+          >, see the files <a href={doc('ls')}>as they were on a date</a>, or ask which of them have been deleted since.
+        </p>
+        <p>
+          Then you name a folder and chronocopy writes the files into it. You can always restore somewhere else, a
+          temporary folder for instance, and your originals are never touched, so there is no way to make things worse
+          by trying. Compare at leisure, then move over the pieces you actually wanted.
+        </p>
+        <Snippet code="chronocopy restore --date 2026-12-01 --to ~/Restore 'docs/reports'" />
+      </div>
+      <div>
+        <Demo image={restore} alt="Listing the versions of a file and restoring an earlier one" />
+        <Demo image={deleted} alt="Listing deleted files and restoring a folder of them" />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="parallel" eyebrow="Parallel copy" title="Several files at once, because a NAS likes it" narrow>
+    <p>
+      Every file costs a few round trips to the NAS, and with thousands of small ones that waiting adds up to far more
+      than the copying itself. chronocopy therefore sends several files side by side, four unless you say otherwise. In
+      my experience a NAS tends to be happiest with somewhere between four and eight, and you can try what suits yours
+      with the <code>jobs</code> setting, which goes from 1 to 16 and is described with the
+      <a href={to('config/#host-jobs')}>other settings of the Mac</a>.
+    </p>
+  </Section>
+
+  <Section id="many-macs" eyebrow="Many Macs" title="One repository for the whole household" tone="mist" narrow>
+    <p>
+      The place on the NAS where everything is kept is called a <strong>repository</strong>, and it is not tied to one
+      computer. Your private laptop, the company machine and the rest of the family's Macs can all back up into it, as
+      long as each has its own <code>host</code> name in its config file.
+    </p>
+    <p>
+      What I like most here is that identical files are stored once across all of them. The same family photo sitting on
+      four computers takes up its space a single time. This holds for files that keep a history; the large ones
+      described above keep one current copy for each Mac.
+    </p>
+  </Section>
+
+  <Section id="gitignore" eyebrow="For developers" title="It can respect your .gitignore" narrow>
+    <p>
+      A folder full of projects is mostly things you can rebuild, and each project already says which ones in its
+      <code>.gitignore</code>. Switch the option on for a source and those files are skipped, without you having to
+      repeat the lists.
+    </p>
+    <p>
+      Some ignored files, your <code>.env</code> and local settings among them, are not in git either, so a backup may
+      well be their only other home. Name them in <code>gitignore_keep</code> and they are saved in spite of being
+      ignored.
+    </p>
+    <Snippet code={gitignore} />
+    <p><a href={to('config/#gitignore')}>The exact rules</a> are on the config page.</p>
+  </Section>
+
+  <Section id="check" eyebrow="Checking" title="Trust it because you looked" tone="mist" narrow>
+    <p>
+      A backup that was never verified is mostly a hope.
+      <CmdLink id="check" label="check" />
+      reads the files stored on the NAS back and reports any that are missing or damaged, while
+      <code>check --quick</code> only confirms that they are there and have the right size. I would run it a few times
+      <a href={to('daily-use/#check')}>in the first days</a>, if only to sleep better.
+    </p>
+  </Section>
+
+  <CtaBand title="Ready to see it on your own files?">
+    The installation guide takes you from an empty config file to the first snapshot, one command at a time.
+  </CtaBand>
+</BaseLayout>
