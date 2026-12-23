@@ -20,3 +20,10 @@ const { rows, plain = false } = Astro.props;
     </tr>)}
   </tbody>
 </table>
+
+<style>
+  /* A long description must not squeeze the keys until they break in the middle of a word */
+  th code {
+    overflow-wrap: normal;
+  }
+</style>

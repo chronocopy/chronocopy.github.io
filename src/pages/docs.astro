@@ -31,7 +31,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h2>Global options</h2>
         <p>
           The shape is always <code>chronocopy [OPTIONS] &lt;COMMAND&gt;</code>, and these switches work with every
-          command, before or after its name.
+          command, before or after its name. The one exception is <code>--version</code>, which belongs to chronocopy
+          itself and has to be asked for without a command.
         </p>
         <KeyTable rows={GLOBAL_FLAGS} />
       </section>

@@ -17,6 +17,7 @@ const toc: [string, string][] = [
   ['patterns', 'Patterns'],
   ['gitignore', '.gitignore'],
   ['large-files', 'Large files'],
+  ['evaluate', 'What gets picked'],
   ['retention', 'Retention'],
   ['host-jobs', 'Host and jobs']
 ];
@@ -53,7 +54,14 @@ iso = "0"
 
 [retention]
 keep_days = 90
-compress_after_days = 7`;
+compress_after_days = 7
+
+# [smb]
+# host = "nas.local"
+# share = "backup"
+# user = "me"
+# password = "your-password"   # the file must then be chmod 600
+# path = "chronocopy"          # folder inside the share`;
 
 const mounted = `repo = "/Volumes/backup/chronocopy"
 folders = ["~/Documents"]`;
@@ -78,6 +86,18 @@ path = "~/Work/Documents"
 include = ["**/*.docx", "**/*.xlsx", "**/*.pdf"]
 exclude = ["drafts/"]`;
 
+const evaluate = `chronocopy config evaluate             # every single file
+chronocopy config evaluate --level 1   # added up by the first folders
+chronocopy config evaluate --level 0   # only the totals`;
+
+const evaluated = `source dev  /Users/me/Development
+    1.2 GB  alpha/  (340 files)
+   56.0 MB  beta/  (1,204 files)
+   12.4 KB  (3 files directly here)
+  1,547 files, 1.3 GB
+
+1,547 files, 1.3 GB in total`;
+
 const smbKeys: [string, string][] = [
   [
     'host',
@@ -99,13 +119,16 @@ const patterns: [string, string][] = [
   ['drafts/', 'A trailing slash means folders only.'],
   ['src/*.ts', '`*` never crosses a `/`, so this takes the files directly in `src` and nothing deeper.'],
   ['**/*.log', '`**` crosses as many folders as it needs.'],
-  ['target/**', 'Skips everything inside, and chronocopy does not even walk into the folder.']
+  [
+    'target/**',
+    'Skips everything inside, without even walking into the folder. Because of the slash in the middle it only means the `target` at the top of the source; write `**/target/**` to catch them all.'
+  ]
 ];
 ---
 
 <BaseLayout
   title="Backup config: SMB, excludes, retention"
-  description="The chronocopy config file, explained piece by piece: where your NAS is, which Mac folders to back up, what to exclude and how long history is kept."
+  description="The chronocopy config file, piece by piece: your NAS, the Mac folders to back up, what to exclude, how to preview the selection and how long to keep."
 >
   <PageHead eyebrow="Config" title="One text file holds all your decisions" {toc}>
     <p>
@@ -196,8 +219,8 @@ const patterns: [string, string][] = [
       remembering: a leading <code>!</code> does not bring anything back here.
     </p>
     <p>
-      To see what your patterns really select, without needing the NAS, run
-      <CmdLink id="config-evaluate" label="chronocopy config evaluate --level 1" />.
+      Patterns are easy to get slightly wrong, so before trusting them I would
+      <a href="#evaluate">look at what they really select</a>.
     </p>
   </Section>
 
@@ -227,23 +250,50 @@ const patterns: [string, string][] = [
     </p>
   </Section>
 
-  <Section id="retention" eyebrow="Retention" title="How long to remember" narrow>
+  <Section id="evaluate" eyebrow="What gets picked" title="Preview which files will be backed up" narrow>
+    <p>
+      After all these rules it is fair to wonder what they add up to, and this is the question
+      <CmdLink id="config-evaluate" label="config evaluate" />
+      answers. It goes through your sources and lists every file that the next backup would look at, with its size,
+      including the ones that have not changed since last time. That is where it differs from
+      <CmdLink id="diff" label="diff" />, which only shows what would be copied, and from <code>config check</code>,
+      which tells you whether the file makes sense. None of this needs the NAS, so you can try it on the very first
+      evening.
+    </p>
+    <Snippet code={evaluate} />
+    <p>
+      The full list gets long quickly, and in my experience <code>--level 1</code> is the one worth starting with,
+      because a folder that is far bigger than you expected stands out at once. Use <code>--level 2</code> to go one
+      folder deeper. The result looks something like this:
+    </p>
+    <Snippet code={evaluated} />
+    <p>
+      A line ending in <em>directly here</em> counts the files that are not inside any of the folders listed for that
+      level. In the full list, a file marked <em>(current only)</em> is over its size limit and will be kept without a
+      history, and a source that could not be read says <em>skipped</em> and why. It seemed to me that this is the
+      cheapest moment to catch a forgotten build folder, or an exclude pattern that does not do what you meant.
+    </p>
+  </Section>
+
+  <Section id="retention" eyebrow="Retention" title="How long to remember" tone="mist" narrow>
     <p>
       The two settings here are the defaults of two commands. <code>keep_days</code> tells
       <CmdLink id="cleanup" label="cleanup" />
       how much history to keep, and <code>compress_after_days</code> tells
       <CmdLink id="compress" label="compress" />
       how many days stay hour by hour before each older day is reduced to its last
-      <a href={to('how-it-works/#snapshots')}>snapshot</a>.
+      <a href={to('how-it-works/#compress')}>snapshot</a>.
     </p>
     <p>
-      Writing them down deletes nothing by itself. History goes only when you run one of those commands, or when you
-      have asked the schedule to do it with <CmdLink id="schedule-install" label="--maintain" />. Leave a setting out
-      and its command has to be told the number each time.
+      Writing them down deletes nothing by itself. These settings take effect only when you run one of those commands,
+      or when you have asked the schedule to do it with <CmdLink id="schedule-install" label="--maintain" />. Leave a
+      setting out and you have to give the number each time you run its command, while the schedule simply skips it. The
+      one other way to remove history is <CmdLink id="purge" label="purge" />, which takes chosen files out of every
+      snapshot and has no setting here.
     </p>
   </Section>
 
-  <Section id="host-jobs" eyebrow="Host and jobs" title="A name for the Mac, and how hard to push" tone="mist" narrow>
+  <Section id="host-jobs" eyebrow="Host and jobs" title="A name for the Mac, and how hard to push" narrow>
     <p>
       <code>host</code> is the name under which this Mac appears in the repository. Left out, it comes from the
       computer's own name, with spaces and unusual characters turned into dashes. I would set it explicitly all the
