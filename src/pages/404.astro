@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title="Page not found" noindex>
   <h1>Page not found</h1>
   <p>
-    <a href="/">Back to the home page</a>
+    <a href={base}>Back to the home page</a>
   </p>
 </BaseLayout>

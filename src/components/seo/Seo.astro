@@ -8,11 +8,11 @@ export interface Props {
   noindex?: boolean;
 }
 
-const { title, description = SITE.description, image = '/og.png', noindex = false } = Astro.props;
+const { title, description = SITE.description, image = 'og.png', noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = new URL(image, Astro.site);
+const imageUrl = new URL(image, SITE.url);
 ---
 
 <title>{fullTitle}</title>

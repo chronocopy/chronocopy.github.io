@@ -1,4 +1,4 @@
-# chronocopy.eu
+# chronocopy website
 
 Static [Astro](https://astro.build) site that promotes [chronocopy](https://github.com/chronocopy/app),
 a Rust command-line backup tool for macOS.
@@ -12,7 +12,7 @@ a Rust command-line backup tool for macOS.
 | `npm run format` | Format all files with Prettier |
 | `npm run check`  | Type check with `astro check`  |
 | `npm run all`    | Format, lint, check and build  |
-| `npm run build`  | Build the site into `dist/`    |
+| `npm run build`  | Build the site into `docs/`    |
 
 ## Layout
 
@@ -24,24 +24,11 @@ a Rust command-line backup tool for macOS.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the site and uploads `dist/` to the web host with
-[FTP-Deploy-Action](https://github.com/SamKirkland/FTP-Deploy-Action).
-It runs **only when started by hand** (Actions, Deploy, Run workflow). To deploy on every push to `main`,
-add the `push` trigger shown at the top of the file.
+GitHub Pages serves the committed `docs/` folder at <https://chronocopy.github.io/site/>. After a change, run `npm run all`
+on your machine, then commit `docs/` together with the source and push.
 
-Set these under Settings, Secrets and variables, Actions:
+Set this once under Settings, Pages: source **Deploy from a branch**, branch `main`, folder `/docs`.
 
-| Name             | Kind     | Value                                                          |
-| ---------------- | -------- | -------------------------------------------------------------- |
-| `FTP_SERVER`     | secret   | FTP host name                                                  |
-| `FTP_USERNAME`   | secret   | FTP user                                                       |
-| `FTP_PASSWORD`   | secret   | FTP password                                                   |
-| `FTP_SERVER_DIR` | variable | Web root as seen by the FTP user, ending in `/` (default `./`) |
-| `FTP_PROTOCOL`   | variable | `ftps` (default), `ftps-legacy` or `ftp`                       |
-| `FTP_PORT`       | variable | Only if not 21                                                 |
+Never edit `docs/` by hand, because every build empties it. Files that must survive go in `public/`, such as:
 
-Keep `ftps` if the host supports it: plain `ftp` sends the password unencrypted.
-The certificate is verified, so `FTP_SERVER` has to be a name that the certificate covers.
-
-The action records what it has uploaded in `.ftp-deploy-sync-state.json` in the target directory.
-Later runs upload only changed files, and delete only files that an earlier run uploaded.
+- `.nojekyll`: stops Pages from running Jekyll, which would drop Astro's `_astro/` folder

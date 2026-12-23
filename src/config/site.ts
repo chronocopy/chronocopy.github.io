@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'chronocopy',
-  url: 'https://chronocopy.eu',
+  url: 'https://chronocopy.github.io/site/',
   title: 'chronocopy: versioned backups from your Mac to your NAS',
   description:
     'Free, open source backup tool for macOS: it copies only what changed to your NAS and restores any file as it was on an earlier day.',

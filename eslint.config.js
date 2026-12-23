@@ -6,7 +6,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/']),
+  globalIgnores(['docs/', '.astro/']),
   js.configs.recommended,
   ts.configs.strict,
   ts.configs.stylistic,
