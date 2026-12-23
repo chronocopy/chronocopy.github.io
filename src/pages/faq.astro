@@ -9,6 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const questions = [
   {
     id: 'speed',
+    short: 'Speed',
     question: 'How fast is it?',
     answer:
       'Very fast, in my experience. It is a native program written in Rust, and it feels almost like a part of the operating system itself. What usually sets the pace is the NAS and the network between you, which is why several files are copied at once.',
@@ -16,6 +17,7 @@ const questions = [
   },
   {
     id: 'ui',
+    short: 'Interface',
     question: 'Is there a graphical interface?',
     answer:
       'It is a command line program first. If you run chronocopy ui, though, you get a windowed screen drawn with characters inside the terminal, which makes browsing and restoring a good deal more comfortable. The commands that delete from the NAS are deliberately not in it.',
@@ -23,12 +25,79 @@ const questions = [
   },
   {
     id: 'price',
+    short: 'Price',
     question: 'What does it cost?',
     answer:
       'Nothing. It is open source under the MIT license and free to use, and there is no subscription hiding behind it. What you pay for is the NAS you already own.',
     link: ['install/#brew', 'Install it']
+  },
+  {
+    id: 'encryption',
+    short: 'Encryption',
+    question: 'Are my files encrypted on the NAS?',
+    answer:
+      'No, they are not. chronocopy leaves the content as it is, so you are never locked out of your own data by a lost key or a private format. The other side of that coin is that anyone who can read the share can read your files, so it seems to me worth being careful about who has access to it.',
+    link: ['config/#smb', 'Connecting to the share']
+  },
+  {
+    id: 'without',
+    short: 'Without the program',
+    question: 'Could I get my files back without chronocopy?',
+    answer:
+      'Yes, although it would take some patience. The content is stored untouched, but files with history are named after a fingerprint of what is in them, and the real names live in compressed JSON lists beside them. With the program it is one command; without it, it is more of an evening’s puzzle.',
+    link: ['how-it-works/#snapshots', 'What a snapshot is']
+  },
+  {
+    id: 'deleted',
+    short: 'Deleted files',
+    question: 'I deleted a file by accident. Is it gone from the backup too?',
+    answer:
+      'Not at all, and this is perhaps the moment the tool was made for. Deleting something on your Mac removes nothing from the NAS at the next backup, and it stays there until a cleanup finds it older than the period you chose. The one catch I would mention is a file that came and went within a single older day, which compress may let go of.',
+    link: ['how-it-works/#restore', 'Getting files back']
+  },
+  {
+    id: 'space',
+    short: 'NAS space',
+    question: 'Will it fill up my NAS?',
+    answer:
+      'Much more slowly than you might fear, because only what differs is copied and identical content is stored once. When the history does grow too long for your taste, the cleanup and compress commands trim it, and both can show their plan first with --dry-run.',
+    link: ['how-it-works/#compress', 'Tidying old days']
+  },
+  {
+    id: 'large',
+    short: 'Big files',
+    question: 'What about big files, like videos or disk images?',
+    answer:
+      'Files over 100 MB are kept as a single current copy without history, so restoring an earlier day gives you the newest version of such a file. I would look at this before relying on it, and raise or lower the limit per file type if it does not suit you.',
+    link: ['config/#large-files', 'Settings for large files']
+  },
+  {
+    id: 'offline',
+    short: 'NAS offline',
+    question: 'What happens if the NAS is off, or I am away from home?',
+    answer:
+      'That run simply fails and says so in the log, and a later one carries on. If you want to see which runs missed, chronocopy schedule log --failed lists them.',
+    link: ['how-it-works/#schedule', 'About the scheduled runs']
+  },
+  {
+    id: 'time-machine',
+    short: 'Time Machine',
+    question: 'Can it replace Time Machine?',
+    answer:
+      'I would not think of it that way. chronocopy protects the folders you choose, not the system or your applications, and it does not keep Finder tags or other macOS extras. It is a good companion for your work and documents rather than a way to rebuild a whole Mac.',
+    link: ['config/#sources', 'How you choose the folders']
+  },
+  {
+    id: 'platforms',
+    short: 'Platforms',
+    question: 'Does it run on Intel Macs, Linux or Windows?',
+    answer:
+      'It is made for macOS 11 or newer. The ready-made releases are for Apple Silicon, and on an Intel Mac you can build it from the source code. Linux and Windows are not supported.',
+    link: ['install/#download', 'Other ways to install']
   }
 ];
+
+const toc = questions.map(({ id, short }): [string, string] => [id, short]);
 
 const faq = {
   '@type': 'FAQPage',
@@ -41,13 +110,16 @@ const faq = {
 ---
 
 <BaseLayout
-  title="FAQ: speed, interface and price"
-  description="Short answers about chronocopy, the open source Mac to NAS backup tool: how fast it is, whether it has a graphical interface and what it costs."
+  title="FAQ: encryption, space and restoring"
+  description="Short answers about chronocopy, the open source Mac to NAS backup tool: encryption, deleted and large files, NAS space, Time Machine and price."
 >
   <JsonLd slot="head" data={faq} />
 
-  <PageHead eyebrow="FAQ" title="Questions that tend to come up">
-    <p>Only three for now. The list will grow as more of them arrive.</p>
+  <PageHead eyebrow="FAQ" title="Questions that tend to come up" {toc}>
+    <p>
+      These are the ones I would expect a newcomer to ask, and I have tried to answer them with the limits left in. The
+      list will grow as more of them arrive.
+    </p>
   </PageHead>
 
   {questions.map(({ id, question, answer, link: [path, label] }, index) => <Section
