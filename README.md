@@ -24,7 +24,7 @@ a Rust command-line backup tool for macOS.
 
 ## Deploy
 
-GitHub Pages serves the committed `docs/` folder at <https://chronocopy.github.io/site/>. After a change, run `npm run all`
+GitHub Pages serves the committed `docs/` folder at <https://chronocopy.github.io/>. After a change, run `npm run all`
 on your machine, then commit `docs/` together with the source and push.
 
 Set this once under Settings, Pages: source **Deploy from a branch**, branch `main`, folder `/docs`.

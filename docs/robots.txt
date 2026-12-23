@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chronocopy.github.io/site/sitemap-index.xml
+Sitemap: https://chronocopy.github.io/sitemap-index.xml
