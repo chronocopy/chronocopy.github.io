@@ -13,7 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "check": "astro check",
-    "sync:llms": "mkdir -p public/docs && cp ../app/llms.txt ../app/llms-full.txt public/ && cp ../app/docs/commands.md ../app/docs/config.md ../app/docs/json.md ../app/docs/recipes.md public/docs/",
+    "sync:llms": "mkdir -p public/docs && cp ../app/llms.txt ../app/llms-full.txt public/ && cp ../app/docs/commands.md ../app/docs/config.md ../app/docs/json.md ../app/docs/recipes.md public/docs/ && sed -n 's/^version = \"\\(.*\\)\"/{ \"version\": \"\\1\" }/p' ../app/Cargo.toml > src/config/version.json",
     "all": "npm run format && npm run lint && npm run check && npm run build"
   },
   "dependencies": {

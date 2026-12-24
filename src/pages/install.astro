@@ -22,7 +22,11 @@ const toc: [string, string][] = [
 ];
 
 const upgrade = `brew update && brew upgrade chronocopy
-chronocopy schedule install   # with the same options as before`;
+chronocopy schedule install`;
+
+const completions = `mkdir -p ~/.oh-my-zsh/custom/completions
+chronocopy completions zsh > ~/.oh-my-zsh/custom/completions/_chronocopy
+exec zsh`;
 
 const manual = `shasum -a 256 -c chronocopy-*.tar.gz.sha256
 tar -xzf chronocopy-*.tar.gz chronocopy
@@ -75,9 +79,16 @@ chronocopy config check`;
   <Section id="brew" eyebrow="Recommended" title="The short way: Homebrew" tone="mist" narrow>
     <Snippet code={SITE.install} />
     <p>
+      At the time of writing this gives you version {SITE.version}, and the
+      <a href={`${SITE.repository}/blob/main/CHANGELOG.md`}>changelog</a> tells what arrived with it. Homebrew also sets
+      up Tab completion for zsh, bash and fish, so in a new shell you can type <code>chronocopy</code>, press Tab and
+      let it suggest the commands and their flags, which I find much nicer than trying to remember them.
+    </p>
+    <p>
       New releases arrive in the Homebrew tap, but your copy does not change behind your back. When you want the newer
-      one, you upgrade it, and if you use a schedule you install that again, since macOS remembers the signature of the
-      program it was told to run. It is still a good deal simpler than swapping binaries by hand.
+      one, you upgrade it, and if you use a schedule you install that again with the same options as before, since macOS
+      remembers the signature of the program it was told to run. It is still a good deal simpler than swapping binaries
+      by hand.
     </p>
     <Snippet code={upgrade} />
   </Section>
@@ -94,6 +105,13 @@ chronocopy config check`;
       <a href="https://rustup.rs">Rust</a> is installed and run <code>cargo install --locked --path .</code> in the
       project folder.
     </p>
+    <p>
+      A copy that did not come through Homebrew has no Tab completion until you write the script for it yourself, and it
+      is worth writing it again after an upgrade. With oh-my-zsh it looks like this, and
+      <CmdLink id="completions" />
+      can do the same for bash or fish.
+    </p>
+    <Snippet code={completions} />
   </Section>
 
   <Section id="configure" eyebrow="Step 1" title="Tell it where and what" tone="mist" narrow>
@@ -127,6 +145,14 @@ chronocopy config check`;
       file that describes them. There is no magic inside and no private container format. It is yours: you can look into
       it whenever you like.
     </p>
+    <p>
+      If you are curious how quick your NAS really is, this is a pleasant moment to ask, while nothing else is going on
+      yet. The test writes one 100 MB file and reads it back, then does the same with 1,000 small files that add up to
+      the same size, and shows the two separately, because in practice they are rarely alike. It cleans up after itself,
+      and a backup on this Mac has to wait until it is over.
+      <CmdLink id="repo-speedtest" label="More about the speed test" />.
+    </p>
+    <Snippet code="chronocopy repo speedtest" />
   </Section>
 
   <Section id="first-backup" eyebrow="Step 3" title="Look first, then back up" tone="mist">

@@ -8,9 +8,14 @@ const current = Astro.url.pathname;
 
 <header>
   <div class="wrap bar">
-    <a class="logo" href={to()}>
-      <img src={logo.src} alt={`${SITE.name} home`} width="159" height="40" />
-    </a>
+    <div class="brand">
+      <a class="logo" href={to()}>
+        <img src={logo.src} alt={`${SITE.name} home`} width="159" height="40" />
+      </a>
+      <a class="version" href={`${SITE.repository}/releases/tag/v${SITE.version}`} title="Release notes">
+        v{SITE.version}
+      </a>
+    </div>
     <button type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav id="menu" aria-label="Main">
       <ul>
@@ -50,8 +55,29 @@ const current = Astro.url.pathname;
     flex-wrap: wrap;
   }
 
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
   .logo {
     display: flex;
+  }
+
+  /* Lifts the number from the bottom of the logo image to the baseline of the wordmark inside it */
+  .version {
+    position: relative;
+    top: -13px;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .version:hover {
+    color: var(--amber-text);
+    text-decoration: underline;
   }
 
   nav {

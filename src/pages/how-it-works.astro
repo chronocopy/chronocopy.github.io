@@ -140,6 +140,12 @@ gitignore_keep = [".env*", "*.local.toml"]`;
       with the <code>jobs</code> setting, which goes from 1 to 16 and is described with the
       <a href={to('config/#host-jobs')}>other settings of the Mac</a>.
     </p>
+    <p>
+      You do not have to take my word for it either. The
+      <CmdLink id="repo-speedtest" label="repo speedtest" />
+      command times one large file and then 1,000 small ones, the latter as many at a time as <code>jobs</code> says, so
+      you can run it with a few different values and see for yourself where your NAS stops getting any quicker.
+    </p>
   </Section>
 
   <Section id="many-macs" eyebrow="Many Macs" title="One repository for the whole household" tone="mist" narrow>

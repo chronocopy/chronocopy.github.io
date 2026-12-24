@@ -1,3 +1,5 @@
+import app from './version.json';
+
 export const SITE = {
   name: 'chronocopy',
   url: 'https://chronocopy.github.io/',
@@ -17,5 +19,7 @@ export const SITE = {
   locale: 'en_US',
   themeColor: '#16191F',
   repository: 'https://github.com/chronocopy/app',
-  install: 'brew install chronocopy/tap/chronocopy'
+  install: 'brew install chronocopy/tap/chronocopy',
+  /** The released version of the program, written by `npm run sync:llms` */
+  version: app.version
 } as const;

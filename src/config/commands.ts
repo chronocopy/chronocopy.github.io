@@ -1,5 +1,5 @@
 /**
- * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.0.0).
+ * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.1.0).
  * Text between backticks is shown as code.
  */
 
@@ -77,7 +77,7 @@ export const GROUPS: Group[] = [
     id: 'setup',
     title: 'Setting up',
     intro:
-      'These are the commands you meet on the first evening, and then again whenever you add a folder. Apart from `repo init`, and `config check` with `--connect`, they do not need the NAS.',
+      'These are the commands you meet on the first evening, and then again whenever you add a folder. Only `repo init`, `repo speedtest` and `config check` with `--connect` need the NAS.',
     commands: [
       {
         id: 'config-init',
@@ -158,6 +158,40 @@ export const GROUPS: Group[] = [
         watch:
           'The folder that will contain the repository has to exist already. A missing one usually means that the share is not mounted.',
         examples: [['chronocopy repo init', 'Create the repository named in the config.']]
+      },
+      {
+        id: 'repo-speedtest',
+        name: 'repo speedtest',
+        usage: 'chronocopy repo speedtest [OPTIONS]',
+        what: 'Measures how fast the NAS takes and gives back one large file and 1,000 small ones, and shows the two separately.',
+        when: 'Right after `repo init`, when backups feel slower than they should, or when you want to compare values of `jobs`.',
+        watch:
+          'It writes real data to the NAS, so there has to be room for it, and the test files are deleted afterwards. No backup can run on this Mac meanwhile; a scheduled one that starts during the test fails as locked, and the next one runs as usual.',
+        flags: [
+          ['--size <SIZE>', 'Size of the large file, 100MB if not given. The small files always add up to the same.'],
+          ['--count <N>', 'Rounds to run, from 1 to 8. The default is 2.'],
+          breakLock,
+          ['--no-progress', 'Do not print the progress while it runs.']
+        ],
+        examples: [
+          ['chronocopy repo speedtest', 'The ordinary test.'],
+          ['chronocopy repo speedtest --size 1GB --count 4', 'A longer and steadier one.'],
+          ['chronocopy repo speedtest --json', 'For keeping the numbers, or comparing them in a script.']
+        ]
+      },
+      {
+        id: 'completions',
+        name: 'completions',
+        usage: 'chronocopy completions <SHELL>',
+        what: 'Prints the script that lets your shell complete commands and flags with Tab, for `zsh`, `bash`, `fish`, `elvish` or `powershell`.',
+        when: 'Only if you installed chronocopy without Homebrew, which otherwise sets this up for you. Write the script again after an upgrade.',
+        examples: [
+          [
+            'chronocopy completions zsh > ~/.oh-my-zsh/custom/completions/_chronocopy',
+            'For oh-my-zsh, once that folder exists.'
+          ],
+          ['chronocopy completions fish > ~/.config/fish/completions/chronocopy.fish', 'For fish.']
+        ]
       }
     ]
   },

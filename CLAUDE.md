@@ -28,6 +28,8 @@ inferring it from the pages here.
   `scripts/make-demos.mjs`, so change them in the app and copy them over
 - `public/llms.txt`, `public/llms-full.txt` and `public/docs/*.md` are copies of the files that the app generates from
   its code, served so that an AI can read them from the site. Refresh them with `npm run sync:llms`, never by hand
+- `src/config/version.json` is the released version shown in the header and by the brew command. The same
+  `npm run sync:llms` writes it from the app's `Cargo.toml`, so run it after each release
 
 The anchors on the Docs page are the command `id`s in `commands.ts`, and other pages link to them with `doc('compress')`
 from `links.ts` or with `<CmdLink id="compress" />`, so that a renamed `id` fails the build. Links to section `id`s on
