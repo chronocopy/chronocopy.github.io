@@ -1,5 +1,5 @@
 /**
- * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.1.0).
+ * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.2.0).
  * Text between backticks is shown as code.
  */
 
@@ -312,6 +312,29 @@ export const GROUPS: Group[] = [
             "chronocopy versions --since 2026-12-01 'dev/project/src' --all",
             'A folder over a period, snapshot by snapshot.'
           ]
+        ]
+      },
+      {
+        id: 'changes',
+        name: 'changes',
+        usage: 'chronocopy changes [OPTIONS] [PATTERNS]...',
+        what: 'Lists what was added, changed, deleted or is no longer backed up between two snapshots. Without options you get what the last backup did.',
+        when: 'When you are curious what a run actually picked up, or when something seems different and you want to see what moved between two days.',
+        watch:
+          'Only a change of content counts, not new permissions or a new time. A backup that finds nothing writes no snapshot, so what you see by default may be older than the last run, and with a single snapshot everything counts as added.',
+        flags: [
+          [
+            '--from <DATE>',
+            'The older snapshot: `2026-12-20` (the last one of that day), `2026-12-20T15:05`, a snapshot id, `latest`, or `~N` counted from the newest. Without it you get the one before `--to`.'
+          ],
+          ['--to <DATE>', 'The newer snapshot, written in the same ways. Without it you get the newest.'],
+          exclude
+        ],
+        examples: [
+          ['chronocopy changes', 'What the last backup did.'],
+          ["chronocopy changes --from 2026-12-01 --to 2026-12-20 'docs/reports'", 'One folder between two days.'],
+          ["chronocopy changes --from '~5'", 'Everything across the last five snapshots, in one list.'],
+          ["chronocopy changes --exclude 'dev/**/*.log'", 'The last backup without the noise of the logs.']
         ]
       },
       {

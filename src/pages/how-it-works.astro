@@ -76,7 +76,10 @@ gitignore_keep = [".env*", "*.local.toml"]`;
           versions stay where they are, and that includes files you have since deleted. So if something went missing two
           days ago, you will find it in the snapshot from three days ago, and
           <CmdLink id="versions" label="versions" />
-          will tell you when any file changed along the way.
+          will tell you when any file changed along the way. If you would rather see everything that differs between two
+          snapshots at once,
+          <CmdLink id="changes" label="changes" />
+          puts it into a single list.
         </p>
         <p>
           There is one exception you should know about before you rely on it. To keep the NAS from filling up, files
@@ -117,6 +120,8 @@ gitignore_keep = [".env*", "*.local.toml"]`;
         <p>
           When you want something back, you first look around. You can list your <a href={doc('snapshots')}>snapshots</a
           >, see the files <a href={doc('ls')}>as they were on a date</a>, or ask which of them have been deleted since.
+          And when you are not even sure what you are looking for, the list of
+          <a href={doc('changes')}>changes between two days</a> is often where I would start.
         </p>
         <p>
           Then you name a folder and chronocopy writes the files into it. You can always restore somewhere else, a

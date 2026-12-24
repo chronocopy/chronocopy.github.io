@@ -11,12 +11,13 @@ const toc: [string, string][] = [
   ['schedule', 'Nothing to do'],
   ['logs', 'Reading the log'],
   ['sleep', 'A closed Mac'],
+  ['changes', 'What changed'],
   ['ai', 'Asking an AI'],
   ['check', 'Peace of mind']
 ];
 
 const prompt = `Help me look through my chronocopy backups. Read "chronocopy llm-guide" first.
-Work read-only: you may run snapshots, ls, versions, diff and status, always with --json.
+Work read-only: you may run snapshots, ls, versions, changes, diff and status, always with --json.
 Do not run backup, restore, cleanup, compress or purge, and do not change the schedule or my config.
 
 Question: when did docs/budget.xlsx last change?`;
@@ -66,6 +67,21 @@ Question: when did docs/budget.xlsx last change?`;
       that a missed run starts when the machine wakes, but it is worth having a look in your own
       <a href={to('daily-use/#logs')}>log</a> to see at what times your runs actually happened.
     </p>
+  </Section>
+
+  <Section id="changes" eyebrow="Out of curiosity" title="What did the last backup pick up?" tone="mist" narrow>
+    <p>
+      The log tells you that a run happened, but sooner or later I find myself wondering what it actually carried over.
+      For that there is <CmdLink id="changes" />, which without any options lists what was added, changed, deleted or no
+      longer backed up in the newest snapshot, compared with the one before it.
+    </p>
+    <Snippet code="chronocopy changes" />
+    <p>
+      The same question can be asked about a longer stretch, for instance when a project worked at the start of the
+      month and no longer does. You give it two days, narrow the list to the folder you care about, and read what moved
+      in between.
+    </p>
+    <Snippet code="chronocopy changes --from 2026-12-01 --to 2026-12-20 'docs/reports'" />
   </Section>
 
   <Section id="ai" eyebrow="With an assistant" title="Ask in your own words" tone="night" narrow>

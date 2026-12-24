@@ -56,6 +56,14 @@ const questions = [
     link: ['how-it-works/#restore', 'Getting files back']
   },
   {
+    id: 'changes',
+    short: 'What changed',
+    question: 'Can I see what a backup changed?',
+    answer:
+      'You can, and I find it a reassuring thing to do in the first days. Running chronocopy changes lists what the newest snapshot added, changed, deleted or stopped backing up, and with --from and --to it compares any two snapshots you name. Only a change of content counts there, so new permissions or a new time alone will not show up.',
+    link: ['docs/#changes', 'The changes command']
+  },
+  {
     id: 'space',
     short: 'NAS space',
     question: 'Will it fill up my NAS?',
