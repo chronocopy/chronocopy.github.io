@@ -112,6 +112,14 @@ gitignore_keep = [".env*", "*.local.toml"]`;
     </p>
     <Snippet code="chronocopy compress --after-days 7 --dry-run" />
     <p>The number of days can live in your config file, under <a href={to('config/#retention')}>retention</a>.</p>
+    <p>
+      Deleting over a network used to mean a fair amount of waiting, and since version 1.3.0 there is much less of it.
+      The commands that remove history now look only at the files which that history had named, instead of going through
+      everything on the NAS, and they delete several of them at once. The price is that a run which was cut off halfway
+      can leave behind a file that no snapshot mentions. It does no harm beyond taking up room, and every now and then I
+      would clear such things away with <CmdLink id="cleanup" label="cleanup --sweep" />, which lists the whole
+      repository and may therefore take many minutes. The scheduled maintenance never does this for you.
+    </p>
   </Section>
 
   <Section id="restore" eyebrow="Getting files back" title="Pick a day, pick a folder, take it back" tone="night">

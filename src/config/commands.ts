@@ -1,5 +1,5 @@
 /**
- * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.2.0).
+ * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.3.0).
  * Text between backticks is shown as code.
  */
 
@@ -473,11 +473,16 @@ export const GROUPS: Group[] = [
           ['--keep-days <N>', 'Days of history to keep, instead of `retention.keep_days`.'],
           ['--dry-run', 'Show what would be removed and change nothing.'],
           ['--yes', 'Needed when there is no terminal, for instance in a script.'],
+          [
+            '--sweep',
+            'Also remove the files left by interrupted runs. It lists the whole repository, which can take minutes.'
+          ],
           breakLock
         ],
         examples: [
           ['chronocopy cleanup --dry-run', 'Always look first.'],
           ['chronocopy cleanup --keep-days 60', 'Keep two months this time.'],
+          ['chronocopy cleanup --sweep --dry-run', 'Include the leftovers of interrupted runs.'],
           ['chronocopy cleanup --yes --json', 'Unattended.']
         ]
       },

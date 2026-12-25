@@ -301,8 +301,11 @@ const patterns: [string, string][] = [
     </p>
     <p>
       <code>jobs</code> says how many files a backup copies at the same time, from 1 to 16, and it is 4 when you leave
-      it out. My experience is that somewhere between four and eight suits most NAS boxes. If you would rather measure
-      than guess, <CmdLink id="repo-speedtest" label="repo speedtest" /> uses the same number for its small files.
+      it out. The same number decides how many <CmdLink id="cleanup" label="cleanup" />,
+      <CmdLink id="compress" label="compress" />
+      and <CmdLink id="purge" label="purge" /> delete at once. My experience is that somewhere between four and eight
+      suits most NAS boxes. If you would rather measure than guess,
+      <CmdLink id="repo-speedtest" label="repo speedtest" /> uses the same number for its small files.
     </p>
   </Section>
 
