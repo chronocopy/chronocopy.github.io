@@ -219,6 +219,13 @@ const patterns: [string, string][] = [
       remembering: a leading <code>!</code> does not bring anything back here.
     </p>
     <p>
+      Names with accents used to be a quiet trap. macOS often stores an accented letter as two characters while your
+      keyboard types it as one, and on screen nobody can tell them apart. Since version 1.3.1 chronocopy treats the two
+      as the same, in your patterns, in <code>gitignore_keep</code> and in <code>.gitignore</code> files. Should you
+      have an accented <code>exclude</code> that never seemed to work, it will from the next backup on, and the folder
+      then counts as no longer backed up.
+    </p>
+    <p>
       Patterns are easy to get slightly wrong, so before trusting them I would
       <a href="#evaluate">look at what they really select</a>.
     </p>
@@ -303,8 +310,10 @@ const patterns: [string, string][] = [
       <code>jobs</code> says how many files a backup copies at the same time, from 1 to 16, and it is 4 when you leave
       it out. The same number decides how many <CmdLink id="cleanup" label="cleanup" />,
       <CmdLink id="compress" label="compress" />
-      and <CmdLink id="purge" label="purge" /> delete at once. My experience is that somewhere between four and eight
-      suits most NAS boxes. If you would rather measure than guess,
+      and <CmdLink id="purge" label="purge" /> delete at once, and how many snapshots are read together by the commands
+      that need all of them, such as <CmdLink id="versions" label="versions" /> and
+      <CmdLink id="status" label="status" />, although <code>check</code> still takes them one by one. My experience is
+      that somewhere between four and eight suits most NAS boxes. If you would rather measure than guess,
       <CmdLink id="repo-speedtest" label="repo speedtest" /> uses the same number for its small files.
     </p>
   </Section>

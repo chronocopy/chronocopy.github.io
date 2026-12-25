@@ -1,5 +1,5 @@
 /**
- * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.3.0).
+ * The command reference of the Docs page, written after `docs/commands.md` of the app (v1.3.1).
  * Text between backticks is shown as code.
  */
 
@@ -57,17 +57,17 @@ const breakLock: [string, string] = [
 
 const exclude: [string, string] = [
   '--exclude <PATTERN>',
-  'Leave these out, written as `<source>/<glob>`. It can be given more than once.'
+  'Leave these out, written as `<source>/<glob>` or as a real path. It can be given more than once.'
 ];
 
 const state: [string, string][] = [
   [
     '--date <DATE>',
-    'Which snapshot to look at: `2026-12-20` (the last one of that day), `2026-12-20T15:05`, a snapshot id, `latest`, or `~1` for the one before the newest. Without it you get the newest. It cannot be combined with `--version`.'
+    'Which snapshot to look at: `2026-12-20` (the last one of that day), `2026-12-20T15:05`, a snapshot id, `latest`, or `~1` for the one before the newest. `ls` takes the newest when you leave it out. It cannot be combined with `--version`.'
   ],
   [
     '--version <~N>',
-    'Choose by the history of each single file instead of by snapshot: `~0` is its newest version, `~1` the one before. It cannot be combined with `--date` or `--deleted`.'
+    "Choose by the history of each single file instead of by snapshot: `~0` is its newest version, `~1` the one before. Keep it in quotes, as in `'~1'`. It cannot be combined with `--date` or `--deleted`."
   ],
   ['--deleted', 'Look at the last kept version of files that have been deleted since. It cannot go with `--version`.']
 ];
@@ -266,7 +266,7 @@ export const GROUPS: Group[] = [
     id: 'restoring',
     title: 'Looking around and restoring',
     intro:
-      'Files are chosen with a `<source>/<glob>` pattern. Naming a folder means everything below it, and patterns belong in quotes so that your shell leaves them alone.',
+      'Files are chosen with a `<source>/<glob>` pattern, or by their real path if they sit inside one of your sources, such as `~/Documents/budget.xlsx`. Naming a folder means everything below it, and patterns belong in quotes so that your shell leaves them alone. A pattern that matches no file is named in a warning, even when another one matches, and a path in your home folder that no source holds is an error.',
     commands: [
       {
         id: 'snapshots',
@@ -286,8 +286,17 @@ export const GROUPS: Group[] = [
         usage: 'chronocopy ls [OPTIONS] [PATTERNS]...',
         what: 'Lists files as they were at a date.',
         when: 'When you want to see what was there before you decide what to bring back.',
-        flags: [...state, exclude],
+        flags: [
+          ...state,
+          [
+            '--level <N>',
+            'Add the files up by folder, N levels deep, instead of listing them. `0` shows only totals. It goes well with `--deleted`.'
+          ],
+          exclude
+        ],
         examples: [
+          ['chronocopy ls --level 1', 'Which folders take up the room in the newest snapshot.'],
+          ['chronocopy ls --deleted --level 2', 'The same question about the deleted files that are still kept.'],
           ["chronocopy ls --date 2026-12-01 'docs/reports'", 'A folder as it was that day.'],
           ['chronocopy ls --deleted', 'Everything deleted that is still kept.'],
           ["chronocopy ls --version '~1' 'docs/*.xlsx'", 'The previous version of each spreadsheet.'],
@@ -307,6 +316,7 @@ export const GROUPS: Group[] = [
         ],
         examples: [
           ["chronocopy versions 'docs/budget.xlsx'", 'The history of one file.'],
+          ['chronocopy versions ~/Documents/budget.xlsx', 'The same file, by its real path.'],
           ["chronocopy versions '*/**/budget.xlsx'", 'Find it wherever it is.'],
           [
             "chronocopy versions --since 2026-12-01 'dev/project/src' --all",
@@ -334,6 +344,7 @@ export const GROUPS: Group[] = [
           ['chronocopy changes', 'What the last backup did.'],
           ["chronocopy changes --from 2026-12-01 --to 2026-12-20 'docs/reports'", 'One folder between two days.'],
           ["chronocopy changes --from '~5'", 'Everything across the last five snapshots, in one list.'],
+          ['chronocopy changes ~/Development/project', 'What the last backup did in one project.'],
           ["chronocopy changes --exclude 'dev/**/*.log'", 'The last backup without the noise of the logs.']
         ]
       },
@@ -344,7 +355,7 @@ export const GROUPS: Group[] = [
         what: 'Copies files as they were into a folder you name, laid out as `<folder>/<source>/<path>`. Without a pattern you get everything.',
         when: 'Whenever you want something back. You can always restore somewhere else, so nothing you have today is put at risk.',
         watch:
-          'The target may not be a backed-up folder or the repository. Files already in the target are left alone unless you say `--overwrite`. Large files exist only as their latest copy, whatever date you ask for.',
+          "You have to say which state you want, with `--date`, `--version` or `--deleted`, and zsh needs the quotes around `'~1'`, since it reads a bare `~1` as a folder of its own. The target may not be a backed-up folder or the repository. Files already in the target are left alone unless you say `--overwrite`. Large files exist only as their latest copy, whatever date you ask for.",
         flags: [
           ['--to <DIR>', 'The target folder. It is required.'],
           ...state,
@@ -356,6 +367,10 @@ export const GROUPS: Group[] = [
         examples: [
           ["chronocopy restore --date 2026-12-01 --to ~/Restore 'docs/reports'", 'A folder as it was on a day.'],
           ["chronocopy restore --version '~1' --to ~/Restore 'docs/budget.xlsx'", 'The version before the newest.'],
+          [
+            'chronocopy restore --date latest --to ~/Restore ~/Documents/budget.xlsx',
+            'One file, named by its real path.'
+          ],
           ["chronocopy restore --deleted --to ~/Restore 'docs/old'", 'Bring deleted files back.'],
           ["chronocopy restore --date latest --to ~/Restore 'docs/**/*.pdf' --dry-run", 'Preview every PDF first.'],
           ['chronocopy restore --date latest --to ~/Restore --overwrite', 'Everything, refreshing an earlier restore.']
@@ -518,13 +533,14 @@ export const GROUPS: Group[] = [
         watch:
           'It asks you to type `purge`. If the files are still in your folders, exclude them in the config too, or the next backup copies them again.',
         flags: [
-          ['--exclude <PATTERN>', 'Keep these, as `<source>/<glob>`.'],
+          ['--exclude <PATTERN>', 'Keep these, as `<source>/<glob>` or a real path.'],
           ['--dry-run', 'Show what would be removed and change nothing.'],
           ['--yes', 'Do not ask for confirmation; needed when there is no terminal.'],
           breakLock
         ],
         examples: [
           ["chronocopy purge 'dev/**/*.log' --dry-run", 'Look at the list first.'],
+          ['chronocopy purge ~/Documents/secrets --dry-run', 'A folder named by its real path.'],
           ["chronocopy purge 'dev/**/*.log' --exclude 'dev/keep/**'", 'Remove logs but keep one folder of them.']
         ]
       },
@@ -547,10 +563,14 @@ export const GROUPS: Group[] = [
       {
         id: 'llm-guide',
         name: 'llm-guide',
-        usage: 'chronocopy llm-guide',
-        what: 'Prints the whole reference for AI agents.',
+        usage: 'chronocopy llm-guide [--json-formats]',
+        what: 'Prints the reference for AI agents. The formats of the `--json` documents are not part of it, which keeps it short, and you get them with a flag of their own.',
         when: 'Tell your assistant to read it first, so that it does not have to guess at switches.',
-        examples: [['chronocopy llm-guide', 'The full text on stdout.']]
+        flags: [['--json-formats', 'Print the formats of the `--json` documents instead.']],
+        examples: [
+          ['chronocopy llm-guide', 'The reference on stdout.'],
+          ['chronocopy llm-guide --json-formats', 'For whoever writes a script around the JSON.']
+        ]
       },
       {
         id: 'help',

@@ -12,6 +12,7 @@ const toc: [string, string][] = [
   ['logs', 'Reading the log'],
   ['sleep', 'A closed Mac'],
   ['changes', 'What changed'],
+  ['space', 'Taking up room'],
   ['ai', 'Asking an AI'],
   ['check', 'Peace of mind']
 ];
@@ -82,6 +83,30 @@ Question: when did docs/budget.xlsx last change?`;
       in between.
     </p>
     <Snippet code="chronocopy changes --from 2026-12-01 --to 2026-12-20 'docs/reports'" />
+    <p>
+      If you think in paths rather than in source names, hand it the real one, such as <code>~/Documents/reports</code>.
+      The same goes for <CmdLink id="ls" />, <CmdLink id="versions" />, <CmdLink id="restore" /> and
+      <CmdLink id="purge" />, as long as the path lies inside one of your sources.
+    </p>
+  </Section>
+
+  <Section id="space" eyebrow="When the NAS fills up" title="Where did all the room go?" narrow>
+    <p>
+      Sooner or later a repository grows larger than you had pictured, and then it helps to know which folders are
+      behind it. Given <code>--level</code>, <CmdLink id="ls" /> adds up the files of a snapshot by folder instead of
+      listing them one by one.
+    </p>
+    <Snippet code="chronocopy ls --level 1" />
+    <p>
+      It seemed to me that the deleted files deserve a look of their own, because you no longer see them on your Mac and
+      therefore tend to forget that they are still kept. The same command answers for them too, here two folders deep.
+    </p>
+    <Snippet code="chronocopy ls --deleted --level 2" />
+    <p>
+      Neither sum includes the older versions of your files, and for those <CmdLink id="status" /> has a line of its
+      own. Should something turn up that never belonged in a backup, <CmdLink id="purge" /> can take it out, although I
+      would read its dry run twice before saying yes.
+    </p>
   </Section>
 
   <Section id="ai" eyebrow="With an assistant" title="Ask in your own words" tone="night" narrow>
@@ -90,9 +115,11 @@ Question: when did docs/budget.xlsx last change?`;
       is Claude, Codex or Mistral in a desktop or coding app, can search your backups for you. chronocopy helps it
       along:
       <CmdLink id="llm-guide" label="llm-guide" />
-      prints the whole reference for an AI to read, and
+      prints the reference for an AI to read, and
       <CmdLink id="global" label="--json" />
-      gives it answers it cannot misread.
+      gives it answers it cannot misread. If it is going to write a script around those answers, I would also point it
+      at <code>llm-guide --json-formats</code>, which describes every one of them and is kept apart so that the
+      reference stays short.
     </p>
     <p>
       Sometimes I only want to talk a setup through with an assistant that cannot touch my Mac at all, and for that the
